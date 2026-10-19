@@ -10,52 +10,96 @@
 #include <HUB75nano.h>
 
 Panel* matrix;
-const Color colors[] = {
-    Colors::RED,
-    Colors::DARKRED,
-    Colors::GREEN,
-    Colors::DARKGREEN,
-    Colors::BLUE,
-    Colors::DARKBLUE,
-    Colors::YELLOW,
-    Colors::ORANGE,
-    Colors::CYAN,
-    Colors::PURPLE,
-    Colors::WHITE,
-    Colors::DARKWHITE
-};
+
 const uint8_t brightnessLevels[] = {100, 50, 25, 5, 0};
 uint8_t brightnessIndex = 0;
 unsigned long lastBrightnessChange = 0;
+
+int16_t charactersX = 20;
+int16_t stringsX = 40;
+unsigned long lastMillisTime = 0;
+unsigned long lastTimeTickerMillisTime = 0;
+
+char message[] = "Hallo welt! 88:88:88";
+
+void drawClippedChar(int16_t x, int16_t y, char character, Color color)
+{
+    for (uint8_t row = 0; row < PANEL_FONT_Y; row++) {
+
+        uint8_t current_line = getFontLine(character, row);
+
+        for (uint8_t col = 0; col < PANEL_FONT_X; col++) {
+
+            int16_t pixelX = x + col;
+            int16_t pixelY = y + row;
+
+            if ((pixelX >= 0 && pixelX < PANEL_X) &&
+                (pixelY >= 0 && pixelY < PANEL_Y)) {
+
+                if (current_line &
+                    (1 << (PANEL_FONT_X - col))) {
+
+                    matrix->setBuffer(
+                        pixelX, pixelY, color
+                    );
+                }
+            }
+        }
+    }
+}
+
+void drawClippedString(int16_t x,int16_t y, char *str, Color color){
+    for(uint8_t i = 0; i < strlen(str); i++){
+        int16_t xOffset = x + PANEL_FONT_X * i;
+        drawClippedChar(xOffset,y,str[i],color);
+    }
+}
 
 void setup() {
     static Panel matrixInstance;
     matrix = &matrixInstance;
 
-    matrix->setBrightness(brightnessLevels[0]);
-
-    matrix->fillBuffer(Colors::BLACK);
-    matrix->drawBigChar(0, 0, 'G',
-                       Colors::GREEN,
-                       Colors::NO_COLOR, 1);
-    matrix->drawBigChar(50, 0, 'R',
-                       Colors::RED,
-                       Colors::NO_COLOR, 1);
-    matrix->drawBigString(0,9,"Hallo, welt! 88:88:88",Colors::CYAN,1);
-    for (uint8_t i = 0; i < 12; i++) {
-      matrix->drawLine(0, 15 + i, 63, 15 + i, colors[i]);
-    }
+    matrix->setBrightness(brightnessLevels[3]);
     
 }
 
 void loop() {
-    if(millis() - lastBrightnessChange >= 2000){
-        lastBrightnessChange = millis();
+    if (millis() - lastMillisTime >= 100) {
+        lastMillisTime = millis();
 
-        brightnessIndex = (brightnessIndex + 1) % 5;
-
-        matrix->setBrightness(brightnessLevels[brightnessIndex]);
+        //Characters
+        if (charactersX > -PANEL_FONT_X) {
+            charactersX--;
+        } else {
+            charactersX = PANEL_X;
+        }
+        //Strings
+        if (stringsX > -static_cast<int16_t>(PANEL_FONT_X * strlen(message))) {
+            stringsX--;
+        } else {
+            stringsX = PANEL_X;
+        }
     }
-    
+
+    if(millis() - lastTimeTickerMillisTime >= 200){
+        lastTimeTickerMillisTime = millis();
+        //Dance numbers
+        for(uint8_t i = 0; i < strlen(message); i++){
+            if (message[i] >= '0' && message[i] <= '9'){
+                if(message[i] == '9'){
+                    message[i] = '0';
+                }
+                else
+                {
+                    message[i]++;
+                }
+            }
+        }
+    }
+
+    matrix->fillBuffer(Colors::BLACK);
+    drawClippedChar(charactersX,10,'A',Colors::CYAN);
+    drawClippedString(stringsX,20,message,Colors::WHITE);
+
     matrix->displayBuffer();
 }

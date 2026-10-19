@@ -1,8 +1,16 @@
 Remaining work
 
- - Test horizontal text scrolling and animation.
+- Horizontal text scrolling and animation: Start the next repetition from the right before the current text has completely disappeared on the left.
 
 - Implement a custom straight bitmap font for the clock.
+
+- Obtain time
+
+- Obtain outside weather / efemerides
+
+- Sensor tests: Temperature / Humidity / Light
+
+- Pushbutton tests: Regulate brightness
 
 - Brightness: Pending calibration and stability tests.
 
