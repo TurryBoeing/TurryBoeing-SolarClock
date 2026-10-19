@@ -1,0 +1,9 @@
+Remaining work
+
+ - Implement configurable brightness control while minimizing changes to HUB75nano.
+
+ - Test horizontal text scrolling and animation.
+
+- Implement a custom straight bitmap font for the clock.
+
+- Design the SolarClock application architecture.
