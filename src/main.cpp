@@ -24,10 +24,15 @@ const Color colors[] = {
     Colors::WHITE,
     Colors::DARKWHITE
 };
+const uint8_t brightnessLevels[] = {100, 50, 25, 5, 0};
+uint8_t brightnessIndex = 0;
+unsigned long lastBrightnessChange = 0;
 
 void setup() {
     static Panel matrixInstance;
     matrix = &matrixInstance;
+
+    matrix->setBrightness(brightnessLevels[0]);
 
     matrix->fillBuffer(Colors::BLACK);
     matrix->drawBigChar(0, 0, 'G',
@@ -44,5 +49,13 @@ void setup() {
 }
 
 void loop() {
+    if(millis() - lastBrightnessChange >= 2000){
+        lastBrightnessChange = millis();
+
+        brightnessIndex = (brightnessIndex + 1) % 5;
+
+        matrix->setBrightness(brightnessLevels[brightnessIndex]);
+    }
+    
     matrix->displayBuffer();
 }

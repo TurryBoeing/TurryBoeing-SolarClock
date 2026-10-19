@@ -74,6 +74,56 @@ The `high_pin` and `clear_pin` macros, as well as the active per-pin GPIO writes
 
 **Reason:** Inspection of the compiled firmware showed that, without `volatile`, the compiler eliminated most of the individual RGB register writes in `_set_color()`. After the change, those writes were retained. Hardware testing subsequently produced full-panel RGB output instead of the earlier partial, incorrect illumination.
 
+### 7. Added runtime brightness control (October 19, 2026)
+
+**Modified:**
+
+- `src/HUB75nano.h`
+- `src/output/hub75/2bit_buffer.h`
+
+Added a private `uint8_t brightness` member to `Panel`, initialized to `100`, and a public setter that clamps the requested value to the **0–100** range:
+
+```cpp
+private:
+    uint8_t brightness = 100;
+
+public:
+    void setBrightness(uint8_t percentage)
+    {
+        brightness = (percentage > 100) ? 100 : percentage;
+    }
+```
+
+`_displayBigBuffer()` (the `PANEL_BIG` refresh implementation) now uses this value to calculate the LED output-enable (`OE`) pulse durations for both bit planes. The two planes retain their original nominal **2:1 weighting**, subject to integer rounding:
+
+```cpp
+// MSB: base = MAX_FRAMETIME
+uint32_t onTime = ((uint32_t)MAX_FRAMETIME * brightness) / 100;
+uint32_t offTime = (2 * MAX_FRAMETIME) - onTime;
+
+// LSB: base = MAX_FRAMETIME >> 1
+uint32_t baseTime = MAX_FRAMETIME >> 1;
+uint32_t onTime = (baseTime * brightness) / 100;
+uint32_t offTime = (2 * baseTime) - onTime;
+```
+
+For each bit plane, the refresh routine enables the LEDs (`CLEAR_OE`) only if `onTime > 0`, waits for that interval, disables the LEDs (`HIGH_OE`), then waits for `offTime`. The sum of the **requested delays** is kept constant within each plane; actual refresh timing also includes GPIO operations, loop execution and function-call overhead.
+
+An additional guard at the beginning of `_displayBigBuffer()` ensures a genuinely black screen at zero brightness:
+
+```cpp
+if (brightness == 0) {
+    HIGH_OE;
+    return;
+}
+```
+
+This guard was added after the first implementation produced a small number of visible artifacts at 0%. It prevents refreshing rows at that setting; refreshing resumes when brightness is increased.
+
+**Scope:** This implementation was developed and tested with `PANEL_BIG`. Compatibility with other buffer modes has not been established. The percentage controls a fraction of the original **OE on-time**, not a calibrated percentage of perceived luminance.
+
+**Tested:** The application cycled brightness through `100 → 50 → 25 → 5 → 0 → 100` at runtime without restarting the board. The change in luminosity was visible and repeatable; after adding the zero-brightness guard, the panel switched off completely at 0% and recovered on subsequent levels. Precise luminance, refresh frequency, color fidelity at low levels and long-term stability have not been measured.
+
 ## Application and panel configuration (not a library patch)
 
 The **Waveshare 33839, 64×32 P2.5 HUB75** matrix showed swapped green/blue output with the conventional channel mapping. Continuity checks supported the intended wiring on the tested connections.
@@ -120,8 +170,10 @@ Observed results:
 - `PANEL_BIG` rendering of characters, strings, lines and rectangles was demonstrated by a multicolor **“Hallo, welt!”** test.
 - `OE` behavior was verified experimentally: keeping the outputs disabled extinguished the display.
 - Shortening `OE` enable times produced a visible, repeatable reduction in brightness.
+- A runtime `setBrightness()` implementation was built and tested with an automatic `100 → 50 → 25 → 5 → 0 → 100` sequence.
+- A special 0% guard in `_displayBigBuffer()` eliminated the observed low-level artifacts and blanked the panel completely.
 
-**Brightness experiments are not a completed library feature.** The experimental changes to `2bit_buffer.h` were reverted to the original `MAX_FRAMETIME`-based delays. No configurable brightness API has been implemented.
+The initial fixed-delay brightness experiments were reverted before implementing the configurable `setBrightness()` feature. The **current local library does contain** the runtime brightness modifications described in section 7; they are not yet part of the upstream library or tracked by the main project's Git repository.
 
 The verified results apply to this prototype only; full refresh-rate characterization, long-term stability and complete peripheral compatibility have not been established.
 
@@ -140,4 +192,5 @@ Therefore:
 
 **TurryBoeing-SolarClock**  
 Initial adaptation: **October 15, 2026**  
-Hardware bring-up: **October 17, 2026**
+Hardware bring-up: **October 17, 2026**  
+Runtime brightness control: **October 19, 2026**
