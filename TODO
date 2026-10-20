@@ -1,6 +1,7 @@
 Remaining work
 
-- Horizontal text scrolling and animation: Start the next repetition from the right before the current text has completely disappeared on the left.
+- ❌Horizontal text scrolling and animation: Start the next repetition from the right before the current text has completely disappeared on the left.
+    - WON'T DO: Text for the ticker will be long so this functionality is discarded for the moment in favor of a pause between ticker elements, improving readability and giving the clock observer a less cluttered experience reading it.
 
 - Implement a custom straight bitmap font for the clock.
 
