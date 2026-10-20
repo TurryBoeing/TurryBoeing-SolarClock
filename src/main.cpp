@@ -20,13 +20,25 @@ int16_t stringsX = 40;
 unsigned long lastMillisTime = 0;
 unsigned long lastTimeTickerMillisTime = 0;
 
-char message[] = "Hallo welt! 88:88:88";
+const uint8_t zeroCustomShapePattern[] = {14, 10, 10, 10, 14};
+const uint8_t eightCustomShapePattern[] = {14, 10, 14, 10, 14};
+
+char message[] = "OFFSET +02:30:27               BEST: CAPE TOWN (SA) + 00:01:47               ISS PASS T-00:04               APOLLO ELEVEN T1 STAY +501864:38:56               JAXA MMX LAUNCH               INTERNATIONAL ATC DAY               0000000000";
 
 void drawClippedChar(int16_t x, int16_t y, char character, Color color)
 {
     for (uint8_t row = 0; row < PANEL_FONT_Y; row++) {
 
         uint8_t current_line = getFontLine(character, row);
+
+        //Modify shape of numbers
+        //Number 0
+        if(character == '0')
+            current_line = zeroCustomShapePattern[row];
+
+        //Number 8
+        if(character == '8')
+            current_line = eightCustomShapePattern[row];
 
         for (uint8_t col = 0; col < PANEL_FONT_X; col++) {
 
