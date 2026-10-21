@@ -9,6 +9,7 @@
 
 #define PANEL_BIG
 #include <HUB75nano.h>
+#include <WiFiS3.h>
 
 Panel* matrix;
 
@@ -73,7 +74,26 @@ void setup() {
     matrix = &matrixInstance;
 
     matrix->setBrightness(brightnessLevels[3]);
-    
+
+    Serial.begin(115200);
+    if(!(WiFi.status() == WL_NO_MODULE)){
+        WiFi.begin(SSID_NAME,SSID_PASSWORD);
+        if(WiFi.status() == WL_CONNECTED){
+            Serial.println("[WiFi] Connected");
+            uint32_t unixTimeStamp = WiFi.getTime();
+            if(unixTimeStamp > 0){
+                Serial.print("[WiFi][UTC] Got time: ");
+                Serial.println(unixTimeStamp);
+            }else{
+                Serial.println("[WiFi][UTC] Could not obtain time.");
+            }
+        }else{
+            Serial.print("[WiFi] Cannot connect. WiFi.status = ");
+            Serial.println(WiFi.status());
+        }
+    }else{
+        Serial.println("[WiFi] Cannot find WiFi Module. WL_NO_MODULE");
+    }
 }
 
 void loop() {
