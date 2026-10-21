@@ -1,3 +1,4 @@
+#include <SolarClockConfig.h>
 #include <Arduino.h>
 
 // Color swap for my particular LED Matrix: Waveshare 33839

@@ -1,0 +1,6 @@
+#pragma once
+const char SSID_NAME[] = "MySSID";
+const char SSID_PASSWORD[] = "MySSIDPassword";
+const char EPHEM_SOURCE[] = "https://example.com/solarClockEphem.json";
+const double CLOCK_LATITUDE = 0.0;
+const double CLOCK_LONGITUDE = 0.0;

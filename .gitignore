@@ -4,4 +4,5 @@
 .vscode/launch.json
 .vscode/ipch
 lib/HUB75nano
+include/SolarClockConfig.h
 firmware_disasm*
