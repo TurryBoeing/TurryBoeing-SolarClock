@@ -10,6 +10,7 @@
 #define PANEL_BIG
 #include <HUB75nano.h>
 #include <WiFiS3.h>
+#include <RTC.h>
 
 Panel* matrix;
 
@@ -19,8 +20,13 @@ unsigned long lastBrightnessChange = 0;
 
 int16_t charactersX = 20;
 int16_t stringsX = 40;
+
+uint32_t ntpUnixTimeStamp = 0;
+bool obtainedNTPUnixTimestamp = false;
 unsigned long lastMillisTime = 0;
 unsigned long lastTimeTickerMillisTime = 0;
+unsigned long lastTimeNTPSyncMillisTime = 0;
+unsigned long lastTimeRead = 0;
 
 const uint8_t zeroCustomShapePattern[] = {14, 10, 10, 10, 14};
 const uint8_t eightCustomShapePattern[] = {14, 10, 14, 10, 14};
@@ -69,6 +75,20 @@ void drawClippedString(int16_t x,int16_t y, char *str, Color color){
     }
 }
 
+void obtainTimeNTP(){
+    uint32_t ntpUnixTimeStampObtained = WiFi.getTime();
+    if(ntpUnixTimeStampObtained > 0){
+        ntpUnixTimeStamp = ntpUnixTimeStampObtained;
+        lastTimeNTPSyncMillisTime = millis();
+        Serial.print("[WiFi][UTC] Got time: ");
+        Serial.println(ntpUnixTimeStamp);
+        obtainedNTPUnixTimestamp = true;
+    }else{
+        Serial.println("[WiFi][UTC] Could not obtain time.");
+        //obtainedntpUnixTimestamp remains on last value
+    }
+}
+
 void setup() {
     static Panel matrixInstance;
     matrix = &matrixInstance;
@@ -80,13 +100,7 @@ void setup() {
         WiFi.begin(SSID_NAME,SSID_PASSWORD);
         if(WiFi.status() == WL_CONNECTED){
             Serial.println("[WiFi] Connected");
-            uint32_t unixTimeStamp = WiFi.getTime();
-            if(unixTimeStamp > 0){
-                Serial.print("[WiFi][UTC] Got time: ");
-                Serial.println(unixTimeStamp);
-            }else{
-                Serial.println("[WiFi][UTC] Could not obtain time.");
-            }
+            obtainTimeNTP();
         }else{
             Serial.print("[WiFi] Cannot connect. WiFi.status = ");
             Serial.println(WiFi.status());
@@ -128,6 +142,24 @@ void loop() {
                 }
             }
         }
+    }
+
+    //Paint time every second
+    if(millis() - lastTimeRead > 1000){
+        lastTimeRead = millis();
+        if(obtainedNTPUnixTimestamp){
+            RTCTime currentTime = RTCTime( ntpUnixTimeStamp + (millis()-lastTimeNTPSyncMillisTime) / 1000);
+            Serial.print(millis());
+            Serial.print("  --  ");
+            Serial.println(currentTime.toString());
+        }else{
+            Serial.println("[TIME][NTP]I dont know time yet.");
+        }
+    }
+
+    //Sync time through NTP every 12 hours
+    if(millis() - lastTimeNTPSyncMillisTime >= 43200000){
+        obtainTimeNTP();
     }
 
     matrix->fillBuffer(Colors::BLACK);
