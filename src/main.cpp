@@ -21,16 +21,24 @@ unsigned long lastBrightnessChange = 0;
 int16_t charactersX = 20;
 int16_t stringsX = 40;
 
+bool noIP = false;
+
 uint32_t ntpUnixTimeStamp = 0;
 bool obtainedNTPUnixTimestamp = false;
 unsigned long lastMillisTime = 0;
 unsigned long lastTimeTickerMillisTime = 0;
-unsigned long lastTimeNTPSyncMillisTime = 0;
-unsigned long lastTimeRead = 0;
+unsigned long lastTimeNTPSyncMillisTime = 0; //THIS ONE IS USED TO TELL THE TIME
+unsigned long lastTimeTimeTold = 0;
+unsigned long lastTimeWeatherCheck = 0;
+unsigned long lastTimeNTPCheck = 0;
+
+WiFiSSLClient weatherClient;
+String WEATHER_PATH = "";
 
 const uint8_t zeroCustomShapePattern[] = {14, 10, 10, 10, 14};
 const uint8_t eightCustomShapePattern[] = {14, 10, 14, 10, 14};
 
+char clockText[9]; //88:88:88\0
 char message[] = "OFFSET +02:30:27               BEST: CAPE TOWN (SA) + 00:01:47               ISS PASS T-00:04               APOLLO ELEVEN T1 STAY +501864:38:56               JAXA MMX LAUNCH               INTERNATIONAL ATC DAY               0000000000";
 
 void drawClippedChar(int16_t x, int16_t y, char character, Color color)
@@ -76,6 +84,7 @@ void drawClippedString(int16_t x,int16_t y, char *str, Color color){
 }
 
 void obtainTimeNTP(){
+    lastTimeNTPCheck = millis();
     uint32_t ntpUnixTimeStampObtained = WiFi.getTime();
     if(ntpUnixTimeStampObtained > 0){
         ntpUnixTimeStamp = ntpUnixTimeStampObtained;
@@ -89,6 +98,42 @@ void obtainTimeNTP(){
     }
 }
 
+void obtainWeather(const String& weatherPath){
+    unsigned long startMillis = millis();
+    lastTimeWeatherCheck = millis();
+    if(weatherClient.connect(WEATHER_SOURCE,443)){
+        Serial.println("[WiFi][Weather] Connected to weather provider");
+        Serial.println("[WEATHER] Sending GET");
+        //GET request
+        weatherClient.print("GET ");
+        weatherClient.print(weatherPath);
+        weatherClient.println(" HTTP/1.1");
+        weatherClient.print("Host: ");
+        weatherClient.println(WEATHER_SOURCE);
+        weatherClient.println("Connection: close");
+        weatherClient.println();
+        Serial.println("[WEATHER] GET sent");
+        unsigned long weatherResponseTime = millis();
+        while(millis() - weatherResponseTime < 10000 && weatherClient.available() == 0){
+            delay(10);
+        }
+        Serial.println("[WEATHER] Wait finished");
+        Serial.print("[WEATHER] Available bytes: ");
+        Serial.println(weatherClient.available());
+        Serial.println("[WEATHER] Reading response");
+        while(weatherClient.available() > 0){
+            Serial.write(weatherClient.read());
+        }
+        Serial.println("[WEATHER] Read finished");
+        weatherClient.stop();
+    }else{
+        Serial.println("[WiFi][Weather] Could not connect to weather provider");
+    }
+
+    Serial.print("[WiFi][Weather] Duration (ms): ");
+    Serial.println(millis() - startMillis);
+}
+
 void setup() {
     static Panel matrixInstance;
     matrix = &matrixInstance;
@@ -96,11 +141,41 @@ void setup() {
     matrix->setBrightness(brightnessLevels[3]);
 
     Serial.begin(115200);
+    WEATHER_PATH = String("/v1/forecast?latitude=")+
+            String(CLOCK_LATITUDE,6)+
+            "&longitude="+
+            String(CLOCK_LONGITUDE,6)+
+            "&current=temperature_2m,relative_humidity_2m";
+    Serial.println("---------STARTED---------");
     if(!(WiFi.status() == WL_NO_MODULE)){
         WiFi.begin(SSID_NAME,SSID_PASSWORD);
         if(WiFi.status() == WL_CONNECTED){
             Serial.println("[WiFi] Connected");
-            obtainTimeNTP();
+            delay(2000);
+            Serial.print("[WiFi] IP: ");
+            Serial.println(WiFi.localIP());
+
+            Serial.print("[WiFi] Gateway: ");
+            Serial.println(WiFi.gatewayIP());
+
+            Serial.print("[WiFi] Subnet: ");
+            Serial.println(WiFi.subnetMask());
+
+            Serial.print("[WiFi] DNS: ");
+            Serial.println(WiFi.dnsIP());
+            unsigned long ipCheckStartTime = millis();
+            while(WiFi.localIP() == IPAddress(0,0,0,0)){
+                delay(100);
+                if(millis() - ipCheckStartTime >= 30000){
+                    noIP = true;
+                    Serial.println("[WiFi] No IP address");
+                    break;
+                }
+            }
+            if(!noIP){
+                obtainTimeNTP();
+                obtainWeather(WEATHER_PATH);
+            }
         }else{
             Serial.print("[WiFi] Cannot connect. WiFi.status = ");
             Serial.println(WiFi.status());
@@ -145,25 +220,32 @@ void loop() {
     }
 
     //Paint time every second
-    if(millis() - lastTimeRead > 1000){
-        lastTimeRead = millis();
+    if(millis() - lastTimeTimeTold > 1000){
+        lastTimeTimeTold = millis();
         if(obtainedNTPUnixTimestamp){
             RTCTime currentTime = RTCTime( ntpUnixTimeStamp + (millis()-lastTimeNTPSyncMillisTime) / 1000);
             Serial.print(millis());
             Serial.print("  --  ");
             Serial.println(currentTime.toString());
+            snprintf(clockText, sizeof(clockText), (currentTime.getSeconds() % 2 ? "%02d %02d %02d" : "%02d:%02d:%02d"), currentTime.getHour(), currentTime.getMinutes(),currentTime.getSeconds());
         }else{
             Serial.println("[TIME][NTP]I dont know time yet.");
         }
     }
 
     //Sync time through NTP every 12 hours
-    if(millis() - lastTimeNTPSyncMillisTime >= 43200000){
+    if(millis() - lastTimeNTPCheck >= 43200000){
         obtainTimeNTP();
     }
 
+    //Obtain weather on periodic time
+    if(millis() - lastTimeWeatherCheck >= WEATHER_UPDATE_INTERVAL){
+        obtainWeather(WEATHER_PATH);
+    }
+
     matrix->fillBuffer(Colors::BLACK);
-    drawClippedChar(charactersX,10,'A',Colors::CYAN);
+    //drawClippedChar(charactersX,10,'A',Colors::CYAN);
+    drawClippedString(5,6,clockText,Colors::CYAN);
     drawClippedString(stringsX,20,message,Colors::WHITE);
 
     matrix->displayBuffer();

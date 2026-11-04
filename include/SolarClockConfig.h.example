@@ -2,5 +2,7 @@
 const char SSID_NAME[] = "MySSID";
 const char SSID_PASSWORD[] = "MySSIDPassword";
 const char EPHEM_SOURCE[] = "https://example.com/solarClockEphem.json";
+const char WEATHER_SOURCE[] = "api.open-meteo.com";
+const unsigned long WEATHER_UPDATE_INTERVAL = 1800000UL;
 const double CLOCK_LATITUDE = 0.0;
 const double CLOCK_LONGITUDE = 0.0;
