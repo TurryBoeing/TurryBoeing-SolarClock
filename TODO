@@ -5,12 +5,9 @@ Remaining work
 
 - Sensor tests: Temperature / Humidity / Light
 
-- Pushbutton tests: Regulate brightness
-
-- Brightness: Pending calibration and stability tests.
-
 - Design the SolarClock application architecture.
 
-    - Prevent LED matrix refresh interruptions during network requests
+    - Prevent LED matrix refresh interruptions during network requests (threading? options...)
+    - Case for the unit
 
 - Configurable font for clock and/or ticker

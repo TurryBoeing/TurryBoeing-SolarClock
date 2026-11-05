@@ -14,9 +14,13 @@
 
 Panel* matrix;
 
-const uint8_t brightnessLevels[] = {100, 50, 25, 5, 0};
-uint8_t brightnessIndex = 0;
+int currentBrightness = 50;
 unsigned long lastBrightnessChange = 0;
+int previousButtonDecreaseBrightnessState = HIGH;
+int currentButtonDecreaseBrightnessState = HIGH;
+
+int previousButtonIncreaseBrightnessState = HIGH;
+int currentButtonIncreaseBrightnessState = HIGH;
 
 int16_t charactersX = 20;
 int16_t stringsX = 40;
@@ -135,11 +139,17 @@ void obtainWeather(const String& weatherPath){
 }
 
 void setup() {
+    //Brightness pushbuttons
+    pinMode(0, INPUT_PULLUP);
+    pinMode(1, INPUT_PULLUP);
+
+    //LED Matrix
     static Panel matrixInstance;
     matrix = &matrixInstance;
 
-    matrix->setBrightness(brightnessLevels[3]);
+    matrix->setBrightness(currentBrightness);
 
+    //Program
     Serial.begin(115200);
     WEATHER_PATH = String("/v1/forecast?latitude=")+
             String(CLOCK_LATITUDE,6)+
@@ -243,6 +253,35 @@ void loop() {
         obtainWeather(WEATHER_PATH);
     }
 
+    //Check buttons status
+    currentButtonDecreaseBrightnessState = digitalRead(0);
+    currentButtonIncreaseBrightnessState = digitalRead(1);
+    //Decrease brightness button
+    if ((currentButtonDecreaseBrightnessState != previousButtonDecreaseBrightnessState) && currentButtonDecreaseBrightnessState == LOW)
+    {
+        Serial.println("[HARDWARE][BRT] Decrease brightness pressed");
+        currentBrightness = constrain(currentBrightness - MATRIX_BRIGHTNESS_STEP, 0, 100);
+        matrix->setBrightness(currentBrightness);
+        Serial.print("[HARDWARE][BRT] ");
+        Serial.print(currentBrightness);
+        Serial.println("%");
+    }
+
+    previousButtonDecreaseBrightnessState = currentButtonDecreaseBrightnessState;
+
+    //Increase brightness button
+    if ((currentButtonIncreaseBrightnessState != previousButtonIncreaseBrightnessState) && currentButtonIncreaseBrightnessState == LOW)
+    {
+        Serial.println("[HARDWARE][BRT] Increase brightness pressed");
+        currentBrightness = constrain(currentBrightness + MATRIX_BRIGHTNESS_STEP, 0, 100);
+        matrix->setBrightness(currentBrightness);
+        Serial.print("[HARDWARE][BRT] ");
+        Serial.print(currentBrightness);
+        Serial.println("%");
+    }
+
+    previousButtonIncreaseBrightnessState = currentButtonIncreaseBrightnessState;
+    
     matrix->fillBuffer(Colors::BLACK);
     //drawClippedChar(charactersX,10,'A',Colors::CYAN);
     drawClippedString(5,6,clockText,Colors::CYAN);
