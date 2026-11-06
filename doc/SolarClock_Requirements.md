@@ -1,0 +1,196 @@
+# TurryBoeing-SolarClock — Software Requirements Specification (SRS)
+
+**Document version:** 0.1 (review draft)  
+**Date:** 5 November 2026  
+**Target release:** TurryBoeing-SolarClock 1.0  
+**Status:** Under review — not a final implementation specification
+
+## 1. Purpose and context
+
+### 1.1 Purpose
+
+TurryBoeing-SolarClock is a configurable electronic clock that displays **local apparent solar time** for a selected geographical location. Its primary purpose is to make the difference between **civil time** and **solar time** visible, understandable, and worth questioning.
+
+The project is particularly motivated by the large offset experienced in western Spain, especially during daylight-saving time. It advocates giving the Sun's position greater consideration in the organization of civil time. This is the project's stated motivation, not a claim that scientific measurement alone determines an ideal social time policy; other social and economic considerations exist.
+
+By making the apparent solar time prominent and showing the civil–solar offset, TurryBoeing-SolarClock aims to prompt observers to ask why its displayed time differs from an ordinary clock.
+
+### 1.2 Secondary aims
+
+TurryBoeing-SolarClock also aims to encourage curiosity about astronomy, spaceflight and historical or personal anniversaries, and to display useful indoor and outdoor environmental information.
+
+### 1.3 Background
+
+The project originally explored a rotating **persistence-of-vision (POV)** display. This concept was later replaced by a fixed RGB LED matrix while retaining the central educational purpose.
+
+### 1.4 Scope and terminology
+
+- **Civil time:** local legal clock time, including the applicable time-zone and daylight-saving rules.
+- **Local apparent solar time:** time defined by the Sun's apparent hour angle at the configured longitude; apparent solar noon corresponds to approximately 12:00:00.
+- **Civil–solar offset:** `civil time − local apparent solar time`. A **positive** offset means civil time is ahead of solar time. Date rollover must be handled when comparing times.
+- **Ticker:** a horizontally scrolling region used to present supplementary information.
+- **Valid time reference:** a successfully acquired UTC reference from which the clock can continue advancing locally. Accuracy requirements remain to be defined.
+
+Requirement identifiers are stable draft identifiers for this review; numbering is organizational and does not imply priority.
+
+## 2. Functional requirements — TurryBoeing-SolarClock 1.0
+
+### 2.1 Time and geographical configuration
+
+**FR-001 — Apparent solar time.** The device shall calculate and display local apparent solar time for configured geographical coordinates. **Status: provisionally approved** (the choice of apparent rather than mean solar time remains provisional pending algorithm and precision review).
+
+**FR-002 — Main clock layout.** The apparent solar time shall occupy the **upper-left primary area** of the matrix. **Status: approved in principle**.
+
+**FR-003 — Time format.** The main clock shall use a 24-hour `HH:MM:SS` format. Its colon separators shall blink periodically; a 500 ms on/off cadence is a **desirable enhancement, not a mandatory acceptance criterion**. **Status: approved**.
+
+**FR-004 — Configurable location.** Latitude and longitude shall be configurable without requiring a GPS receiver or on-device configuration interface for v1.0. **Status: approved**.
+
+**FR-005 — Civil-time comparison.** The device shall calculate and communicate the civil–solar offset using the sign convention `civil − apparent solar`. The civil time need not remain constantly visible on the main display. The correct legal time zone and daylight-saving rules for the selected location must be resolved. **Status: offset convention approved; time-zone mechanism open**.
+
+### 2.2 Supplementary ticker
+
+**FR-006 — Ticker area and ordering.** A horizontally scrolling ticker shall occupy the **lower-left area**. In v1.0, eligible content shall be displayed in a **fixed cycle**, without dynamic event-priority reordering. **Status: approved**.
+
+The ticker shall support the following content categories. Their exact ordering, formatting and update cadence are **not yet specified**:
+
+| ID | Ticker content | Notes |
+|---|---|---|
+| FR-006.1 | Civil–apparent-solar offset | As defined in FR-005 |
+| FR-006.2 | Countdown to a qualifying visible ISS pass | See FR-007 |
+| FR-006.3 | Time elapsed since Apollo 11 “T1 Stay” authorization | Exact reference timestamp to be verified |
+| FR-006.4 | Spaceflight, scientific, historical, international-day and user-configurable personal ephemerides | The mechanism/provider is a design decision, not a requirement |
+| FR-006.5 | Time remaining until the next sunrise or sunset | Based on the configured location |
+| FR-006.6 | Place on Earth having the smallest difference between local civil and solar time | Definition, search domain and data sources remain open |
+
+**FR-007 — ISS pass filtering.** The v1.0 ticker shall support the next ISS pass satisfying configurable visibility thresholds. Initial default proposals, **approved for the v1.0 specification**, are predicted apparent magnitude **≤ −2.5** (brighter is more negative) and **maximum elevation ≥ 50°**. Observability shall account for relevant illumination conditions, not only orbital geometry. The chosen pass-data source and prediction reliability remain open.
+
+### 2.3 Environmental data
+
+**FR-008 — Outdoor conditions.** The **upper-right** region shall show outdoor temperature and relative humidity obtained from an external source. **Status: approved**. Open-Meteo is the current prototype source, **not necessarily the final or exclusive source**.
+
+**FR-009 — Indoor conditions.** The **lower-right** region shall show indoor temperature and relative humidity measured locally. **Status: approved**. The current hardware candidate is the BME280.
+
+### 2.4 Brightness and night behavior
+
+**FR-010 — Automatic brightness.** Display brightness shall be adjustable automatically according to ambient light. **Status: approved**. The BH1750 is the current sensor candidate; control thresholds and smoothing remain open.
+
+**FR-011 — Manual brightness.** The user shall be able to adjust brightness manually. **Status: approved**. The prototype currently uses two pushbuttons on D0/D1 with 2-percentage-point increments, but the increment and manual/automatic interaction policy are **not fixed product requirements**.
+
+**FR-012 — Night mode.** The system shall support a nighttime presentation that reduces brightness and/or uses dim red colors and/or switches the display off. **Status: concept approved; precise rules and user choice open**.
+
+### 2.5 Startup and degraded operation
+
+**FR-013 — Startup visual test.** On startup, the matrix shall display a brief visual test/animation before transitioning to the normal screen or the no-time-reference state. The sequence should help reveal color-channel or pixel defects. **Status: approved; pattern and duration open**.
+
+**FR-014 — No valid time at startup.** If no valid time reference has ever been acquired since startup, the main clock shall display `88:88:88` with **steady (non-blinking) colons**, rather than a fabricated time. **Status: approved**.
+
+**FR-015 — Degraded offline operation.** Where a valid time reference exists, loss of Wi-Fi, Internet access or an external provider shall not disable functions that can still operate locally. Last-known external information may be retained, but stale information shall not be presented as freshly updated. **Status: approved in principle; data-validity policy open**.
+
+**FR-016 — Diagnostic indicator.** A **single discreet multicolor dot** in a screen corner shall indicate the most important actionable issue. Multiple underlying errors may be tracked internally; shared root causes should not create redundant visual alarms. When healthy, the dot may remain off. **Status: approved in principle; colors, location and priority mapping open**.
+
+Potential diagnoses: Wi-Fi disconnected; Wi-Fi connected without usable IP; external network unavailable; NTP reference aging/unavailable; weather provider unavailable; ephemerides or orbital-data provider unavailable. The model must distinguish an isolated failed refresh from loss of useful functionality.
+
+**FR-017 — NTP warning threshold.** Following an initial valid sync, an isolated failed NTP refresh shall not immediately cause a visible NTP warning. A **24-hour age since the last successful synchronization** is the **provisionally approved warning threshold**. The current **12-hour NTP-check interval is provisional and subject to review**. No valid time since boot constitutes a distinct error condition. **Status: provisional**.
+
+## 3. Non-functional requirements and constraints
+
+**NFR-001 — Display continuity (critical).** Network activity, provider failures and diagnostics shall not cause unacceptable interruptions to the HUB75 matrix refresh, clock presentation, or local button response during normal operation. **Status: approved objective; measurable acceptance thresholds pending**.
+
+**NFR-002 — Time accuracy.** Apparent solar time calculation and clock drift shall meet accuracy tolerances to be defined. **Status: open**.
+
+**NFR-003 — Robustness.** The system shall recover appropriately from transient connectivity failures and retain usable data where safe. Retry policies, timeouts, recovery procedures and persistence requirements are **open**.
+
+**NFR-004 — Understandable diagnostics.** Visual status codes and their meanings shall be documented for users. **Status: approved objective; specific mappings open**.
+
+**NFR-005 — Sensitive configuration.** Wi-Fi credentials and personal coordinates shall not be committed as real values to the public repository. The project currently uses a committed `SolarClockConfig.h.example` and ignores the local `SolarClockConfig.h`. **Status: established project practice**.
+
+### 3.1 Current v1.0 platform constraints
+
+- Arduino UNO R4 WiFi: Renesas RA4M1 as the main application processor; ESP32-S3 for network support.
+- 64×32 HUB75 RGB LED matrix, approximately 160×80 mm (Waveshare P2.5).
+- HUB75nano display library with local brightness-control modifications, currently documented separately.
+- PlatformIO with VS Code.
+- Main I²C pins A4/A5 are already occupied by the matrix; sensors are planned on the separate `Wire1` bus through Qwiic-compatible connectors.
+- BME280 (indoor conditions), BH1750 (ambient light) and two brightness pushbuttons are part of the working hardware plan.
+
+These reflect the **current prototype platform**. They should not be confused with functional requirements that must hold for every future hardware revision.
+
+## 4. Deferred functionality
+
+### TurryBoeing-SolarClock 1.0+
+
+**FR-F01 — Next-event area.** A region **below the main time and above the ticker**, if feasible in the final layout, may highlight the **chronologically nearest qualifying upcoming event**, independent of the ticker's current item. Examples include sunrise, sunset and qualified orbital passes. The event remains eligible for the ticker. **Status: deferred**.
+
+### Future / NG candidates
+
+- Additional observable orbital objects, potentially Tiangong and Hubble, with object-appropriate visibility settings.
+- Launch/event countdown integrations, potentially including Starship, subject to trustworthy schedule data.
+- Alternative hardware platforms, an RTOS or other concurrency mechanisms **only if justified by evidence**.
+
+No commitment is made to implementing these in v1.0.
+
+## 5. Architecture investigation and unresolved issues
+
+**ARCH-001 — Blocking communications (high-priority unresolved technical risk).** In the current prototype, blocking HTTPS operations cause visible interruptions in matrix refresh. This issue **must be resolved or an acceptable behavior explicitly agreed** before v1.0 can be considered complete. It is **not a prerequisite for drafting requirements or identifying modular responsibilities**.
+
+Proposed investigation sequence (not yet selected as architecture):
+
+1. Measure separately TLS connection, request transmission and response-receive blocking durations.
+2. Examine what nonblocking or cooperative behavior WiFiS3 can support on this hardware.
+3. Prototype a small state-machine-based cooperative workflow without changing the working application initially.
+4. Evaluate memory, timing, retries and recovery under network failures.
+5. Consider RTOS-based scheduling or alternate hardware only if needed; FreeRTOS is **not selected for v1.0**.
+
+**ARCH-002 — Timekeeping and scheduling.** Confirm NTP resynchronization cadence, failed-attempt retry cadence, time-source aging, timezone/DST resolution and daily data refresh triggers. Calendar-day changes should not require a request at one exact second.
+
+**ARCH-003 — Provider data handling.** Define complete HTTP reception, response framing, JSON validation, fallbacks, stale-data indicators and possible aggregation of weather sources.
+
+**ARCH-004 — Physical integration.** Design the enclosure after confirming component placement, power, thermal effects on indoor readings, connector access, light-sensor exposure and button ergonomics.
+
+**ARCH-005 — Software design.** Module boundaries, class structure and UML diagrams are **not decided**; they should follow approved responsibilities and results of the communication investigation.
+
+## 6. Validation and acceptance planning
+
+The following checks are **candidates**, not yet a signed-off test plan:
+
+| Area | Suggested acceptance observation | Status |
+|---|---|---|
+| Main clock | Correct apparent solar time for reference date/location test cases | Test references pending |
+| Offset | Correct signed civil–solar difference across DST changes | Pending |
+| Buttons | Increment/decrement without exceeding valid brightness bounds | Functionally tested in prototype |
+| Brightness | Repeatable 0% ↔ visible transitions; stable colors and refresh | Initial tests passed; long-run test pending |
+| No time | `88:88:88` with fixed separators before first valid sync | Pending implementation |
+| Connectivity | Continuous matrix refresh during weather/ephemerides requests | **Currently failing** in prototype |
+| ISS | Filter passes by configurable thresholds and visibility rules | Data source and test cases pending |
+| Sensors | Valid indoor readings and calibrated automatic brightness | Pending sensor tests |
+| Startup | Short RGB/pixel test sequence | Pending implementation |
+
+## 7. Decision register
+
+| Decision | Summary | Status |
+|---|---|---|
+| DEC-001 | Use local **apparent** solar time | Provisionally approved |
+| DEC-002 | Four display regions: main solar time, ticker, outdoor and indoor conditions | Approved in principle |
+| DEC-003 | ISS for v1.0; default magnitude ≤ −2.5, max elevation ≥ 50°, configurable; other objects deferred | Approved |
+| DEC-004 | Fixed ticker cycle for v1.0; dedicated next-event area deferred to 1.0+ | Approved |
+| DEC-005 | Civil–solar offset = civil time − apparent solar time | Approved |
+| DEC-006 | `HH:MM:SS`, blinking separators; 500 ms period optional | Approved |
+| DEC-007 | Location configurable by latitude/longitude | Approved |
+| DEC-008 | Continue locally when offline; one multicolor diagnostic dot | Approved in principle |
+| DEC-009 | NTP warning at 24h since last successful sync; 12h polling provisional | Provisionally approved |
+| DEC-010 | No time at startup: `88:88:88`, steady colons | Approved |
+| DEC-011 | Short visual matrix test on startup | Approved |
+| DEC-012 | Prioritize investigating cooperative/nonblocking solutions; no FreeRTOS decision for v1.0 | Current design direction |
+
+## 8. Next review topics
+
+1. Concurrency investigation and whether WiFiS3 exposes sufficiently nonblocking operations.
+2. Time-zone/DST configuration and solar-time accuracy.
+3. Exact ticker contents, formatting, ordering, and unavailable-data behavior.
+4. Network service freshness thresholds and diagnostic severity/color mapping.
+5. Brightness behavior, nighttime mode and sensor calibration.
+6. Enclosure concept and eventual physical design.
+
+---
+
+*This is a jointly developed requirements draft. Any unapproved detail is explicitly marked as provisional, illustrative, or open rather than being silently treated as a design decision.*

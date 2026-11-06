@@ -151,11 +151,13 @@ void setup() {
 
     //Program
     Serial.begin(115200);
-    WEATHER_PATH = String("/v1/forecast?latitude=")+
+    WEATHER_PATH = String("/v1/current.json?key=")+
+            WEATHER_API_KEY+
+            "&q="+
             String(CLOCK_LATITUDE,6)+
-            "&longitude="+
+            ","+
             String(CLOCK_LONGITUDE,6)+
-            "&current=temperature_2m,relative_humidity_2m";
+            "&current_fields=temp_c,humidity,last_updated_epoch";
     Serial.println("---------STARTED---------");
     if(!(WiFi.status() == WL_NO_MODULE)){
         WiFi.begin(SSID_NAME,SSID_PASSWORD);
