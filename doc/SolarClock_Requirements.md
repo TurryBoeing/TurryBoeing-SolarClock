@@ -1,7 +1,7 @@
 # TurryBoeing-SolarClock — Software Requirements Specification (SRS)
 
-**Document version:** 0.1 (review draft)  
-**Date:** 5 November 2026  
+**Document version:** 0.2 (review draft)  
+**Date:** 6 November 2026  
 **Target release:** TurryBoeing-SolarClock 1.0  
 **Status:** Under review — not a final implementation specification
 
@@ -66,7 +66,7 @@ The ticker shall support the following content categories. Their exact ordering,
 
 ### 2.3 Environmental data
 
-**FR-008 — Outdoor conditions.** The **upper-right** region shall show outdoor temperature and relative humidity obtained from an external source. **Status: approved**. Open-Meteo is the current prototype source, **not necessarily the final or exclusive source**.
+**FR-008 — Outdoor conditions.** The **upper-right** region shall show outdoor temperature and relative humidity obtained from an external source. **Status: approved**. WeatherAPI is the **selected weather provider for v1.0** (DEC-013), following comparative prototype tests. The provider choice is an implementation decision, not a permanent functional constraint.
 
 **FR-009 — Indoor conditions.** The **lower-right** region shall show indoor temperature and relative humidity measured locally. **Status: approved**. The current hardware candidate is the BME280.
 
@@ -94,7 +94,9 @@ Potential diagnoses: Wi-Fi disconnected; Wi-Fi connected without usable IP; exte
 
 ## 3. Non-functional requirements and constraints
 
-**NFR-001 — Display continuity (critical).** Network activity, provider failures and diagnostics shall not cause unacceptable interruptions to the HUB75 matrix refresh, clock presentation, or local button response during normal operation. **Status: approved objective; measurable acceptance thresholds pending**.
+**NFR-001 — Display continuity (non-critical).** Network operations may temporarily interrupt software-driven HUB75 refresh, clock presentation and button handling. For v1.0, brief interruptions during scheduled updates are acceptable **provided normal display and input operation resume automatically after the operation completes or fails, without a hardware reset or user intervention**. The displayed time shall catch up to the current valid time reference rather than continuing from a frozen display value. Network operations shall not block indefinitely; interruptions should be minimized without disproportionate implementation complexity. **Status: approved design compromise; failure/recovery testing and maximum acceptable timeout thresholds pending**.
+
+**Observed baseline (6 November 2026):** WeatherAPI requests completed in approximately **1.38 seconds on average in two successful Vigo-area trials**, compared with approximately **3.8 seconds** for successful Open-Meteo requests. These are measurements of the prototype, **not guarantees or release acceptance limits**. Normal button response may be delayed during a blocking operation; operation after recovery remains a requirement.
 
 **NFR-002 — Time accuracy.** Apparent solar time calculation and clock drift shall meet accuracy tolerances to be defined. **Status: open**.
 
@@ -102,7 +104,7 @@ Potential diagnoses: Wi-Fi disconnected; Wi-Fi connected without usable IP; exte
 
 **NFR-004 — Understandable diagnostics.** Visual status codes and their meanings shall be documented for users. **Status: approved objective; specific mappings open**.
 
-**NFR-005 — Sensitive configuration.** Wi-Fi credentials and personal coordinates shall not be committed as real values to the public repository. The project currently uses a committed `SolarClockConfig.h.example` and ignores the local `SolarClockConfig.h`. **Status: established project practice**.
+**NFR-005 — Sensitive configuration.** Wi-Fi credentials, weather API keys and personal coordinates shall not be committed as real values to the public repository or exposed in diagnostic logs. The project currently uses a committed `SolarClockConfig.h.example` and ignores the local `SolarClockConfig.h`. **Status: established project practice**.
 
 ### 3.1 Current v1.0 platform constraints
 
@@ -131,23 +133,25 @@ No commitment is made to implementing these in v1.0.
 
 ## 5. Architecture investigation and unresolved issues
 
-**ARCH-001 — Blocking communications (high-priority unresolved technical risk).** In the current prototype, blocking HTTPS operations cause visible interruptions in matrix refresh. This issue **must be resolved or an acceptable behavior explicitly agreed** before v1.0 can be considered complete. It is **not a prerequisite for drafting requirements or identifying modular responsibilities**.
+**ARCH-001 — Blocking communications (medium-priority residual risk).** The prototype uses synchronous HTTPS operations that temporarily interrupt HUB75 refresh. Comparative connection and end-to-end request benchmarks led to selection of WeatherAPI (DEC-013) and the explicit acceptance of brief, recoverable interruptions for v1.0 (NFR-001). **The normal-success display interruption is an accepted limitation, not an unresolved demand for strict concurrency.**
 
-Proposed investigation sequence (not yet selected as architecture):
+**Status: partially mitigated; abnormal network failure handling and recovery remain unverified.** Before v1.0 acceptance, validate connection failures, DNS/provider failures, response timeouts, restoration of display and button operation, time-reference continuity, and retention/age labeling of last-known weather data. Set practical maximum blocking/timeout limits from test results; never allow indefinite blocking.
 
-1. Measure separately TLS connection, request transmission and response-receive blocking durations.
-2. Examine what nonblocking or cooperative behavior WiFiS3 can support on this hardware.
-3. Prototype a small state-machine-based cooperative workflow without changing the working application initially.
-4. Evaluate memory, timing, retries and recovery under network failures.
-5. Consider RTOS-based scheduling or alternate hardware only if needed; FreeRTOS is **not selected for v1.0**.
+**Remaining validation activities:**
+
+1. Test loss of Wi-Fi/Internet connectivity, unavailable weather provider and slow or incomplete responses.
+2. Confirm that the display and buttons resume automatically without hardware reset after both successful and failed attempts.
+3. Confirm correct clock presentation after recovery and appropriate preservation/age labeling of last valid weather data.
+4. Measure worst observed interruption durations and define practical timeout and retry acceptance criteria.
+5. Revisit nonblocking/cooperative solutions, RTOS scheduling or alternative hardware only if the accepted behavior proves inadequate. **FreeRTOS is not selected for v1.0.**
 
 **ARCH-002 — Timekeeping and scheduling.** Confirm NTP resynchronization cadence, failed-attempt retry cadence, time-source aging, timezone/DST resolution and daily data refresh triggers. Calendar-day changes should not require a request at one exact second.
 
-**ARCH-003 — Provider data handling.** Define complete HTTP reception, response framing, JSON validation, fallbacks, stale-data indicators and possible aggregation of weather sources.
+**ARCH-003 — Provider data handling.** Implement complete HTTP reception (including `Transfer-Encoding: chunked`), response framing, bounded-memory JSON validation, error handling, fallbacks and stale-data indicators. WeatherAPI is selected for v1.0. Its response-field settings are associated with the API key and shall be documented as part of the expected JSON contract; fields observed in responses may persist despite dashboard exclusions. Multiple-provider aggregation remains optional and is not selected for v1.0.
 
 **ARCH-004 — Physical integration.** Design the enclosure after confirming component placement, power, thermal effects on indoor readings, connector access, light-sensor exposure and button ergonomics.
 
-**ARCH-005 — Software design.** Module boundaries, class structure and UML diagrams are **not decided**; they should follow approved responsibilities and results of the communication investigation.
+**ARCH-005 — Software design.** Module boundaries, class structure and UML diagrams are **not decided**; they should follow approved responsibilities and the accepted synchronous-network behavior (NFR-001 / DEC-012), while leaving room for later improvements.
 
 ## 6. Validation and acceptance planning
 
@@ -160,7 +164,7 @@ The following checks are **candidates**, not yet a signed-off test plan:
 | Buttons | Increment/decrement without exceeding valid brightness bounds | Functionally tested in prototype |
 | Brightness | Repeatable 0% ↔ visible transitions; stable colors and refresh | Initial tests passed; long-run test pending |
 | No time | `88:88:88` with fixed separators before first valid sync | Pending implementation |
-| Connectivity | Continuous matrix refresh during weather/ephemerides requests | **Currently failing** in prototype |
+| Connectivity | Brief display interruption during successful network updates; automatic display/button recovery and clock catch-up after success or failure; bounded timeout behavior | Successful WeatherAPI interruptions observed (~1.4–1.6 s); **failure cases and limits pending** |
 | ISS | Filter passes by configurable thresholds and visibility rules | Data source and test cases pending |
 | Sensors | Valid indoor readings and calibrated automatic brightness | Pending sensor tests |
 | Startup | Short RGB/pixel test sequence | Pending implementation |
@@ -180,11 +184,12 @@ The following checks are **candidates**, not yet a signed-off test plan:
 | DEC-009 | NTP warning at 24h since last successful sync; 12h polling provisional | Provisionally approved |
 | DEC-010 | No time at startup: `88:88:88`, steady colons | Approved |
 | DEC-011 | Short visual matrix test on startup | Approved |
-| DEC-012 | Prioritize investigating cooperative/nonblocking solutions; no FreeRTOS decision for v1.0 | Current design direction |
+| DEC-012 | Accept brief, automatically recoverable display interruptions during synchronous network operations in v1.0; prioritize bounded timeouts, reliable recovery and proportionate complexity over strict display continuity. Cooperative/nonblocking improvements deferred unless justified; FreeRTOS not selected for v1.0. | Approved design direction |
+| DEC-013 | Select WeatherAPI as the v1.0 outdoor weather provider after HTTPS latency, global coordinate coverage, response structure and data-access evaluation; protect API key in local configuration. Pirate Weather remains an evaluated alternative. | Approved |
 
 ## 8. Next review topics
 
-1. Concurrency investigation and whether WiFiS3 exposes sufficiently nonblocking operations.
+1. Network failure/timeout validation, recovery behavior and acceptable maximum interruption duration (NFR-001 / ARCH-001).
 2. Time-zone/DST configuration and solar-time accuracy.
 3. Exact ticker contents, formatting, ordering, and unavailable-data behavior.
 4. Network service freshness thresholds and diagnostic severity/color mapping.
@@ -193,4 +198,4 @@ The following checks are **candidates**, not yet a signed-off test plan:
 
 ---
 
-*This is a jointly developed requirements draft. Any unapproved detail is explicitly marked as provisional, illustrative, or open rather than being silently treated as a design decision.*
+*This document is a working requirements draft for TurryBoeing-SolarClock. Its contents reflect the project's current design decisions; unresolved details are explicitly identified as provisional or open.*
