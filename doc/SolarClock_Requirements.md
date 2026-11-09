@@ -1,7 +1,7 @@
 # TurryBoeing-SolarClock — Software Requirements Specification (SRS)
 
-**Document version:** 0.2 (review draft)  
-**Date:** 6 November 2026  
+**Document version:** 0.3 (review draft)  
+**Date:** 9 November 2026  
 **Target release:** TurryBoeing-SolarClock 1.0  
 **Status:** Under review — not a final implementation specification
 
@@ -74,9 +74,13 @@ The ticker shall support the following content categories. Their exact ordering,
 
 **FR-010 — Automatic brightness.** Display brightness shall be adjustable automatically according to ambient light. **Status: approved**. The BH1750 is the current sensor candidate; control thresholds and smoothing remain open.
 
-**FR-011 — Manual brightness.** The user shall be able to adjust brightness manually. **Status: approved**. The prototype currently uses two pushbuttons on D0/D1 with 2-percentage-point increments, but the increment and manual/automatic interaction policy are **not fixed product requirements**.
+**FR-011 — Manual brightness.** The user shall be able to adjust display brightness manually. Manual adjustments shall modify the automatic brightness behavior without being immediately overridden by ambient-light regulation. The system shall continue responding to changes in ambient light while respecting the user's adjustment. **Status: approved in principle; detailed behavior pending evaluation**. The current prototype uses two pushbuttons on D0/D1 with 2-percentage-point increments. These implementation details are not fixed product requirements. The correction model, persistence across restarts, and interaction with night mode **remain to be defined and validated through practical testing**.
 
-**FR-012 — Night mode.** The system shall support a nighttime presentation that reduces brightness and/or uses dim red colors and/or switches the display off. **Status: concept approved; precise rules and user choice open**.
+**FR-012 — Low-light and night-time display behavior.** The system shall automatically adapt its display presentation to low ambient-light conditions, regardless of whether the Sun is above or below the horizon. When the ambient light measured by the BH1750 falls below a configurable threshold, the display shall switch to a very low brightness level and use a dim red or orange color scheme. When sufficient ambient light is detected, the display shall return to its normal color scheme and brightness control, including the manual adjustment behavior defined in FR-011.
+
+The system shall also support a configurable overnight time interval during which the display shall remain off or operate at minimum brightness with a dim red or orange color scheme, independently of ambient-light conditions. The behavior of manual controls during this interval remains to be defined..
+
+Ambient-light thresholds, color selection, minimum brightness, overnight schedule, priority rules and interaction with manual brightness adjustments remain to be defined and validated through practical testing. **Status: behavior approved in principle; detailed configuration and interaction rules pending evaluation**.
 
 ### 2.5 Startup and degraded operation
 
