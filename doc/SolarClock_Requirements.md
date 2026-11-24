@@ -1,9 +1,9 @@
 # TurryBoeing-SolarClock — Software Requirements Specification (SRS)
 
-**Document version:** 0.4 (review draft)  
-**Date:** 13 November 2026  
+**Document version:** 0.5 (review draft)  
+**Date:** 24 November 2026  
 **Target release:** TurryBoeing-SolarClock 1.0  
-**Status:** Under review — not a final implementation specification
+**Status:** Under review — architecture baseline updated; not a final implementation specification
 
 ## 1. Purpose and context
 
@@ -45,13 +45,13 @@ Requirement identifiers are stable draft identifiers for this review; numbering 
 
 **FR-004 — Configurable location.** Latitude and longitude shall be configurable without requiring a GPS receiver or on-device configuration interface for v1.0. **Status: approved**.
 
-**FR-005 — Civil-time comparison.** The device shall calculate and communicate the civil–solar offset using the sign convention `civil − apparent solar`. The civil time need not remain constantly visible on the main display. The correct legal time zone and daylight-saving rules for the selected location must be resolved. **Status: offset convention approved; IANA-based time-zone approach approved in principle (DEC-014); implementation pending validation**.
+**FR-005 — Civil-time comparison.** The device shall calculate and communicate the civil–solar offset using the sign convention `civil − apparent solar`. The civil time need not remain constantly visible on the main display. The configured location shall use the correct civil UTC offset and applicable daylight-saving rules. For v1.0, time-zone selection is provisionally based on a documented, limited catalogue of supported zones; a full IANA database is **not** bundled. Unsupported zones and legislative changes require explicit handling and documentation. **Status: offset convention approved; limited-zone implementation approach provisionally selected (DEC-014); catalogue and maintenance policy pending**.
 
 ### 2.2 Supplementary ticker
 
 **FR-006 — Ticker area and ordering.** A horizontally scrolling ticker shall occupy the **lower-left area**. In v1.0, eligible content shall be displayed in a **fixed cycle**, without dynamic event-priority reordering during normal operation. The cycle may be temporarily suspended for priority countdown events as defined in FR-018. **Status: approved**.
 
-The ticker shall support the following content categories. Their exact ordering, formatting and update cadence are **not yet specified**:
+The ticker shall support the following content categories. The civil–solar offset is provisionally the first logical cycle item; full ordering, formatting and update cadence remain **not yet specified**:
 
 | ID | Ticker content | Notes |
 |---|---|---|
@@ -66,9 +66,9 @@ The ticker shall support the following content categories. Their exact ordering,
 
 ### 2.3 Environmental data
 
-**FR-008 — Outdoor conditions.** The **upper-right** region shall show outdoor temperature and relative humidity obtained from an external source. **Status: approved**. WeatherAPI is the **selected weather provider for v1.0** (DEC-013), following comparative prototype tests. The provider choice is an implementation decision, not a permanent functional constraint.
+**FR-008 — Outdoor conditions.** The **upper-right** region shall show outdoor temperature and relative humidity obtained from an external source. **Status: approved**. WeatherAPI is the **selected weather provider for v1.0** (DEC-013), following comparative prototype tests. Outdoor pressure may be retrieved and stored for possible future use but is not required on the display. Provider response-field selection, validation and freshness must be handled explicitly. The provider choice is an implementation decision, not a permanent functional constraint.
 
-**FR-009 — Indoor conditions.** The **lower-right** region shall show indoor temperature and relative humidity measured locally. **Status: approved**. The current hardware candidate is the BME280.
+**FR-009 — Indoor conditions.** The **lower-right** region shall show indoor temperature and relative humidity measured locally. **Status: approved**. The current hardware candidate is the BME280. Indoor pressure may be measured and retained without being displayed in v1.0.
 
 ### 2.4 Brightness and night behavior
 
@@ -76,19 +76,19 @@ The ticker shall support the following content categories. Their exact ordering,
 
 **FR-011 — Manual brightness.** The user shall be able to adjust display brightness manually. Manual adjustments shall modify the automatic brightness behavior without being immediately overridden by ambient-light regulation. The system shall continue responding to changes in ambient light while respecting the user's adjustment. **Status: approved in principle; detailed behavior pending evaluation**. The current prototype uses two pushbuttons on D0/D1 with 2-percentage-point increments. These implementation details are not fixed product requirements. The correction model, persistence across restarts, and interaction with night mode **remain to be defined and validated through practical testing**.
 
-**FR-012 — Low-light and night-time display behavior.** The system shall automatically adapt its display presentation to low ambient-light conditions, regardless of whether the Sun is above or below the horizon. When the ambient light measured by the BH1750 falls below a configurable threshold, the display shall switch to a very low brightness level and use a dim red or orange color scheme. When sufficient ambient light is detected, the display shall return to its normal color scheme and brightness control, including the manual adjustment behavior defined in FR-011.
+**FR-012 — Low-light and night-time display behavior.** During normal operation, ambient-light readings shall regulate display **brightness only**. Low ambient light during daytime or outside the configured overnight interval shall **not** by itself activate red/orange colors or a night display mode; the clock shall retain its normal color scheme, subject to a configurable normal-mode minimum brightness and the manual correction in FR-011.
 
-The system shall also support a configurable overnight time interval during which the display shall remain off or operate at minimum brightness with a dim red or orange color scheme, independently of ambient-light conditions. The behavior of manual controls during this interval remains to be defined.
+The system shall support a configurable **solar-time-based overnight interval**, independent of the instantaneous BH1750 reading. Within that interval, the display may operate in a very dim red/orange mode (`NIGHT_DIM`) or be turned off (`NIGHT_OFF`), according to configuration. Outside that interval it uses `NORMAL`. If no valid time reference has been acquired, night scheduling cannot be evaluated; the display shall fall back to `NORMAL` brightness control and the no-time indication from FR-014.
 
-Ambient-light thresholds, color selection, minimum brightness, overnight schedule, priority rules and interaction with manual brightness adjustments remain to be defined and validated through practical testing. **Status: behavior approved in principle; detailed configuration and interaction rules pending evaluation**.
+The overnight schedule, color, minimum brightness, ambient-light smoothing, transition rules and interactions with manual correction remain to be defined and tested. **Status: revised behavior approved in principle; thresholds and detailed configuration pending evaluation**.
 
 ### 2.5 Startup and degraded operation
 
 **FR-013 — Startup visual test.** On startup, the matrix shall display a brief visual test/animation before transitioning to the normal screen or the no-time-reference state. The sequence should help reveal color-channel or pixel defects. **Status: approved; pattern and duration open**.
 
-**FR-014 — No valid time at startup.** If no valid time reference has ever been acquired since startup, the main clock shall display `88:88:88` with **steady (non-blinking) colons**, rather than a fabricated time. **Status: approved**.
+**FR-014 — No valid time at startup.** If no valid time reference has ever been acquired since startup, the main clock shall display `88:88:88` with **steady (non-blinking) colons**, rather than a fabricated time. Without a valid time reference, solar-scheduled night mode shall not be activated (FR-012). **Status: approved**.
 
-**FR-015 — Degraded offline operation.** Where a valid time reference exists, loss of Wi-Fi, Internet access or an external provider shall not disable functions that can still operate locally. Last-known external information may be retained, but stale information shall not be presented as freshly updated. **Status: approved in principle; data-validity policy open**.
+**FR-015 — Degraded offline operation.** Where a valid time reference exists, loss of Wi-Fi, Internet access or an external provider shall not disable functions that can still operate locally. The device shall retain its locally advancing UTC reference during temporary NTP loss (holdover). Last-known external information may be retained, but stale information shall not be presented as freshly updated. Data freshness is assessed separately for indoor and outdoor measurements and for ephemerides. **Status: approved in principle; freshness thresholds and data-validity policy open**.
 
 **FR-016 — Diagnostic indicator.** A **single discreet multicolor dot** in a screen corner shall indicate the most important actionable issue. Multiple underlying errors may be tracked internally; shared root causes should not create redundant visual alarms. When healthy, the dot may remain off. **Status: approved in principle; colors, location and priority mapping open**.
 
@@ -104,7 +104,7 @@ The initial countdown threshold is provisionally proposed as 2–3 minutes. Elig
 
 **NFR-001 — Display continuity (non-critical).** Network operations may temporarily interrupt software-driven HUB75 refresh, clock presentation and button handling. For v1.0, brief interruptions during scheduled updates are acceptable **provided normal display and input operation resume automatically after the operation completes or fails, without a hardware reset or user intervention**. The displayed time shall catch up to the current valid time reference rather than continuing from a frozen display value. Network operations shall not block indefinitely; interruptions should be minimized without disproportionate implementation complexity. **Status: approved design compromise; failure/recovery testing and maximum acceptable timeout thresholds pending**.
 
-**Observed baseline (6 November 2026):** WeatherAPI requests completed in approximately **1.38 seconds on average in two successful Vigo-area trials**, compared with approximately **3.8 seconds** for successful Open-Meteo requests. These are measurements of the prototype, **not guarantees or release acceptance limits**. Normal button response may be delayed during a blocking operation; operation after recovery remains a requirement.
+**Observed baselines:** On 6 November 2026, direct `WiFiSSLClient` WeatherAPI requests completed in approximately **1.38 seconds on average in two successful Vigo-area trials**, versus approximately **3.8 seconds** for successful Open-Meteo requests. On 23–24 November, `ArduinoHttpClient` over the same SSL transport returned HTTP 200 and valid WeatherAPI JSON: approximately **1.3–1.5 s** for typical `Content-Length` responses, and **2.4–2.5 s** for `chunked` responses with a 1,000 ms stream timeout. A 200 ms experimental timeout reduced observed chunked times to approximately **1.6 s**, but was not approved as a robust production setting. These figures are **prototype observations, not guarantees or release acceptance limits**. Normal button response may be delayed during a blocking operation; operation after recovery remains a requirement.
 
 **NFR-002 — Time accuracy.** Apparent solar time calculation and clock drift shall meet accuracy tolerances to be defined. **Status: open**.
 
@@ -112,7 +112,7 @@ The initial countdown threshold is provisionally proposed as 2–3 minutes. Elig
 
 **NFR-004 — Understandable diagnostics.** Visual status codes and their meanings shall be documented for users. **Status: approved objective; specific mappings open**.
 
-**NFR-005 — Sensitive configuration.** Wi-Fi credentials, weather API keys and personal coordinates shall not be committed as real values to the public repository or exposed in diagnostic logs. The project currently uses a committed `SolarClockConfig.h.example` and ignores the local `SolarClockConfig.h`. **Status: established project practice**.
+**NFR-005 — Sensitive configuration.** Wi-Fi credentials, weather API keys and personal coordinates shall not be committed as real values to the public repository or exposed in diagnostic logs. The project currently uses a committed `SolarClockConfig.h.example` and ignores the local `SolarClockConfig.h`. Public examples shall use safe placeholder values. **Status: established project practice**.
 
 ### 3.1 Current v1.0 platform constraints
 
@@ -121,7 +121,7 @@ The initial countdown threshold is provisionally proposed as 2–3 minutes. Elig
 - HUB75nano display library with local brightness-control modifications, currently documented separately.
 - PlatformIO with VS Code.
 - Main I²C pins A4/A5 are already occupied by the matrix; sensors are planned on the separate `Wire1` bus through Qwiic-compatible connectors.
-- BME280 (indoor conditions), BH1750 (ambient light) and two brightness pushbuttons are part of the working hardware plan.
+- BME280 (indoor conditions), BH1750 (ambient light) and two brightness pushbuttons are part of the working hardware plan. Current sensor prototypes use `Wire1` on the Qwiic-compatible I²C connection; the BH1750 is intended for continuous high-resolution mode.
 
 These reflect the **current prototype platform**. They should not be confused with functional requirements that must hold for every future hardware revision.
 
@@ -155,13 +155,21 @@ No commitment is made to implementing these in v1.0.
 4. Measure worst observed interruption durations and define practical timeout and retry acceptance criteria.
 5. Revisit nonblocking/cooperative solutions, RTOS scheduling or alternative hardware only if the accepted behavior proves inadequate. **FreeRTOS is not selected for v1.0.**
 
-**ARCH-002 — Timekeeping and scheduling.** The UTC time reference is obtained via NTP and advanced locally using `millis()`. The proposed time-reference states are synchronized, holdover (a valid earlier reference remains available) and unavailable (no valid reference since boot). The current 12-hour NTP-check interval and 24-hour warning threshold are provisional (FR-017). Confirm failed-attempt retry cadence, holdover accuracy, `millis()` wraparound handling and daily data refresh triggers; calendar-day changes should not require a request at one exact second. Per DEC-014, `TimeController` shall handle UTC-to-civil-time conversion using IANA time-zone rules, while `SolarTime` remains independent. AceTime is a candidate pending a PlatformIO/UNO R4 WiFi prototype, including memory measurements, DST transition tests and bundled-rule version checks. **Status: design direction established; validation and scheduling details pending**.
+**ARCH-002 — Timekeeping and scheduling.** UTC shall be acquired via NTP and advanced locally using `millis()`; the internal Arduino RTC was tested and excluded because of observed drift. The proposed `TimeSyncStatus` states are `SYNCHRONIZED`, `HOLDOVER` (an earlier valid NTP reference remains available) and `UNAVAILABLE` (none obtained since startup). The current 12-hour NTP-check interval and 24-hour age warning are provisional (FR-017); failed-attempt retry cadence, holdover precision and 49.7-day `millis()` wraparound handling remain open.
 
-**ARCH-003 — Provider data handling.** Implement complete HTTP reception (including `Transfer-Encoding: chunked`), response framing, bounded-memory JSON validation, error handling, fallbacks and stale-data indicators. WeatherAPI is selected for v1.0. Its response-field settings are associated with the API key and shall be documented as part of the expected JSON contract; fields observed in responses may persist despite dashboard exclusions. Multiple-provider aggregation remains optional and is not selected for v1.0.
+`TimeController` owns apparent-solar-time calculation and civil-time conversion; `SolarTime` is a simple data model (hour, minute, second), not an independent astronomy engine. Civil-time conversion is provisionally implemented with `jchristensen/Timezone`, using explicitly maintained rule presets rather than a complete bundled IANA time-zone database (DEC-014). In the 23 November UNO R4 WiFi prototype, compilation and both spring/autumn DST transitions were observed correct for Madrid (`CET`/`CEST`) and San Antonio (`CST`/`CDT`, `America/Chicago`). An initial test program using Timezone occupied 2,620 B static RAM and 36,596 B flash; these are whole-program figures, **not** the library's isolated cost. The catalogue is provisionally selectable through `SolarClockConfig.h`, with advanced user-defined rules deferred. Legislative changes and unsupported zones remain an explicit maintenance limitation.
+
+The current scheduling design renews remote ephemeris collections when the **local apparent solar date** changes at solar midnight, with retry if the fetch fails or if the date changes while offline; it must not rely on a request at exactly 00:00:00. The remote collection's declared date must match the target solar date before replacement. Existing valid data may be retained for recovery but must not be displayed as current when stale. Astronomical sunrise/sunset are to be computed locally. **Status: time-zone prototype validated for two rule sets; scheduling, solar algorithms and maintenance policy pending.**
+
+**ARCH-003 — Provider data handling.** WeatherAPI is selected for v1.0. `ArduinoHttpClient` over `WiFiSSLClient` and `ArduinoJson` have passed an initial PlatformIO/UNO R4 WiFi integration prototype: HTTP 200, complete 356/377-byte responses with `Content-Length` and `Transfer-Encoding: chunked`, and validated extraction of outdoor temperature, humidity and pressure. The final test program occupied **4,972 B static RAM (15.2%)** and **64,728 B flash (24.7%)**; these are whole-program values and exclude peak dynamic-memory usage. HTTP `responseBody()` uses a full-body `String`; the final design must bound response size, check JSON structure and required/optional fields, handle incomplete bodies and document the transient allocation risk.
+
+The `chunked` `responseBody()` path had an observed approximately one-second read timeout penalty under the 1,000 ms stream timeout. The 200 ms timeout experiment improved speed but cannot alone guarantee completeness under slow delivery. A reliable production termination/timeout policy remains open. `WeatherAPI` response fields depend on account/API-key dashboard configuration: disabling outdoor pressure caused the otherwise valid JSON to omit `pressure_mb`; re-enabling it made subsequent requests include the field without firmware changes. Determine which fields are essential for screen output, which may be missing, and how missing optional fields affect data validity. The response's `location.tz_id`/`localtime` may support diagnostics or a cross-check of civil-time conversion, **not** replace NTP timekeeping or the device's offline zone rules. Multiple-provider aggregation remains optional and is not selected for v1.0. **Status: integration prototype passed; bounding, failure modes and final parsing strategy pending.**
 
 **ARCH-004 — Physical integration.** Design the enclosure after confirming component placement, power, thermal effects on indoor readings, connector access, light-sensor exposure and button ergonomics.
 
-**ARCH-005 — Software design.** An initial UML component structure has been drafted and responsibilities provisionally assigned; it is **not yet a final class or interface specification**. `Main` coordinates controllers, `MatrixController` handles rendering and animation without depending on time or event domain controllers, and `TickerController` selects ticker content and presentation mode. `Main` passes ticker presentation instructions to `MatrixController`, preserving the absence of a direct `TickerController` → `MatrixController` dependency. `EphemerideController` is responsible for obtaining and maintaining predicted ISS passes; ticker presentation uses those predictions rather than discovering passes during rendering. `TimeController` handles the UTC reference and civil-time conversion (DEC-014); `SolarTime` performs astronomical calculations independently of configuration and time-zone policy. Controllers are expected to maintain their own update cadences and relevant recovery policies, with `Main` coordinating their execution. Interfaces, initialization order, update scheduling, countdown edge cases and final UML validation remain open. The design shall respect the accepted synchronous-network behavior (NFR-001 / DEC-012) without introducing additional components or concurrency mechanisms without justification. **Status: preliminary architecture drafted; details pending review and implementation tests**.
+**ARCH-005 — Software design.** The preliminary UML class/dependency review was completed on 23 November 2026; the existing editable Dia diagram remains the working source, accompanied by a simplified dependency-view SVG. The UML is **frozen provisionally**, not an immutable final contract; implementation findings can justify later changes. `Main` coordinates initialization, update cycles and display content. `MatrixController` renders the clock, weather, ticker and a single diagnostic indicator; it does not directly depend on event/time-domain controllers. `TickerController` selects ticker content and presentation mode; `Main` conveys that state to `MatrixController`, preserving the absence of a direct `TickerController` → `MatrixController` dependency. `EphemerideController` maintains an ephemeris collection, including externally obtained ISS predictions, and schedules daily refresh by apparent solar date. `TimeController` manages the NTP/`millis()` time reference, civil conversion, solar calculations and a `SolarTime` data object. `NetworkController` manages connectivity and transport rather than interpreting provider JSON; `WeatherController` manages indoor/outdoor sampling and provider parsing. `BrightnessController` combines BH1750 readings, button correction and solar-scheduled night mode.
+
+The provisional startup order is hardware/matrix and startup test, then network, time, brightness, weather, ephemerides and ticker; `Main` coordinates the overall sequence. Preliminary controller cadences: Wi-Fi reconnect retry around two minutes, BH1750 sampling around five seconds, BME280 around one minute, WeatherAPI around thirty minutes, NTP approximately every twelve hours (all subject to implementation validation). The internal data-model names include `SolarTime`, `Weather`, `Ephemeride` and `Ticker`, with `TimeSyncStatus`, `BrightnessMode`, `TickerMode` and diagnostic enums. No new mandatory UML components are introduced for HTTP/JSON or time-zone rule libraries. Initialization resilience, countdown edge cases, final signatures, runtime memory and error handling remain open. Design shall respect NFR-001/DEC-012; concurrency mechanisms shall not be added without evidence. **Status: preliminary UML review completed; implementation-level validation pending.**
 
 ## 6. Validation and acceptance planning
 
@@ -171,12 +179,15 @@ The following checks are **candidates**, not yet a signed-off test plan:
 |---|---|---|
 | Main clock | Correct apparent solar time for reference date/location test cases | Test references pending |
 | Offset | Correct signed civil–solar difference across DST changes | Pending |
-| Time zones | Validate UTC-to-civil conversion and DST transitions for representative IANA zones; measure AceTime compatibility and resource use on UNO R4 WiFi | Candidate library pending prototype |
+| Time zones | Confirm selected Timezone rule presets on UNO R4 WiFi, including DST changes, unsupported zones and future legislative updates | Madrid and San Antonio transitions passed; catalogue/maintenance pending |
 | Priority ticker | Finish the current scrolling message before showing a static countdown; restore normal cycle afterward; test threshold and event-overlap edge cases (FR-018) | Pending |
 | Buttons | Increment/decrement without exceeding valid brightness bounds | Functionally tested in prototype |
 | Brightness | Repeatable 0% ↔ visible transitions; stable colors and refresh | Initial tests passed; long-run test pending |
 | No time | `88:88:88` with fixed separators before first valid sync | Pending implementation |
-| Connectivity | Brief display interruption during successful network updates; automatic display/button recovery and clock catch-up after success or failure; bounded timeout behavior | Successful WeatherAPI interruptions observed (~1.4–1.6 s); **failure cases and limits pending** |
+| Connectivity | Brief display interruption during successful network updates; automatic display/button recovery and clock catch-up after success or failure; bounded timeout behavior | HTTP+JSON integration tested (~1.3–1.5 s Content-Length; ~2.4–2.5 s chunked with 1 s timeout); **failure cases and limits pending** |
+| HTTP/JSON | Parse both Content-Length and chunked WeatherAPI replies, validate required fields, bound memory and reject incomplete/invalid input | Both response forms and 3 weather fields passed; bounded-memory/failure tests pending |
+| Ephemerides | Refresh remote collection at solar date change, validate collection date and avoid stale presentation | Scheduling and date-matching pending |
+| Night mode | Low daylight ambient light changes brightness only; solar-scheduled NIGHT_DIM/NIGHT_OFF; no-time fallback NORMAL | Revised behavior agreed; runtime tests pending |
 | ISS | Filter passes by configurable thresholds and visibility rules | Data source and test cases pending |
 | Sensors | Valid indoor readings and calibrated automatic brightness | Pending sensor tests |
 | Startup | Short RGB/pixel test sequence | Pending implementation |
@@ -198,15 +209,19 @@ The following checks are **candidates**, not yet a signed-off test plan:
 | DEC-011 | Short visual matrix test on startup | Approved |
 | DEC-012 | Accept brief, automatically recoverable display interruptions during synchronous network operations in v1.0; prioritize bounded timeouts, reliable recovery and proportionate complexity over strict display continuity. Cooperative/nonblocking improvements deferred unless justified; FreeRTOS not selected for v1.0. | Approved design direction |
 | DEC-013 | Select WeatherAPI as the v1.0 outdoor weather provider after HTTPS latency, global coordinate coverage, response structure and data-access evaluation; protect API key in local configuration. Pirate Weather remains an evaluated alternative. | Approved |
-| DEC-014 | Use IANA time-zone rules for UTC-to-civil-time conversion, including DST, managed by TimeController. SolarTime remains independent of time-zone configuration. Evaluate AceTime as the primary library candidate; UNO R4 WiFi compatibility, memory usage, DST correctness and bundled time-zone data require prototype validation before adoption. The existing NTP/millis() timekeeping approach remains unchanged; the internal RTC is excluded. | Approved design direction; AceTime pending validation |
+| DEC-014 | Convert UTC to civil time in `TimeController`, honoring applicable DST rules. AceTime 4.1.0 rejected at compilation (`ArduinoCore-API` unsupported on UNO R4 WiFi). `jchristensen/Timezone` passed Madrid and San Antonio spring/autumn transition tests and is the provisional v1.0 candidate. It uses explicitly maintained rule presets, **not** a full built-in IANA database. Use a small documented catalogue selected from `SolarClockConfig.h`; advanced custom rules deferred. Preserve NTP/`millis()` timekeeping; internal RTC excluded. | Provisional selection; zone coverage, licensing and rule maintenance pending |
+| DEC-015 | In normal mode, BH1750 light level changes brightness only. Dim red/orange (`NIGHT_DIM`) or off (`NIGHT_OFF`) applies only within a configured solar-time overnight interval. Without valid UTC, use `NORMAL` brightness regulation plus `88:88:88`. Supersedes the low-light color-switch text of SRS v0.4. | Revised behavior approved in principle; thresholds open |
+| DEC-016 | Provisionally use `ArduinoHttpClient` with `WiFiSSLClient` and `ArduinoJson` for v1.0 WeatherAPI transport/parsing. UNO R4 WiFi prototype received HTTP 200 in both length-delimited and chunked modes and parsed temperature, humidity and pressure. Full-body `String`, dynamic-memory usage, bounded input, chunked timeout and fault recovery require validation. | Prototype validated; implementation safeguards pending |
+| DEC-017 | Renew the remote ephemeris collection when apparent solar date changes; validate the remote collection date before replacement, retry failures and prevent stale collection presentation. Locally calculated sunrise/sunset remain available without the provider. | Design direction agreed; implementation pending |
+| DEC-018 | Preserve preliminary UML class/dependency review as the current architecture baseline. `TimeController` owns solar computations; `SolarTime` is a data model. Do not add transport/JSON/time-zone-library dependencies as new UML components merely because the prototype uses them. | Preliminary review complete; implementation may require revision |
 
 ## 8. Next review topics
 
-1. Network failure/timeout validation, recovery behavior and acceptable maximum interruption duration (NFR-001 / ARCH-001).
-2. Validate AceTime on UNO R4 WiFi (DEC-014), select time-zone configuration, and review solar-time accuracy.
-3. Exact ticker contents, formatting, ordering, unavailable-data behavior, and priority-countdown edge cases (FR-018).
+1. Network failure/timeout validation, recovery behavior, peak dynamic memory and acceptable maximum interruption duration (NFR-001 / ARCH-001 / ARCH-003).
+2. Finalize the limited civil-time rule catalogue, user configuration (`SolarClockConfig.h`), zone-rule maintenance and apparent-solar-time accuracy (DEC-014).
+3. Exact ticker contents and ordering, solar-midnight ephemeris renewal, unavailable-data behavior and priority-countdown edge cases (FR-018 / DEC-017); investigate the place with minimum civil–solar difference (FR-006.6).
 4. Network service freshness thresholds and diagnostic severity/color mapping.
-5. Brightness behavior, nighttime mode and sensor calibration.
+5. Night-mode schedule, manual correction, smoothing, brightness calibration and sensor behavior (FR-011 / FR-012).
 6. Enclosure concept and eventual physical design.
 
 ---
