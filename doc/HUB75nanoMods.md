@@ -1,4 +1,4 @@
-# HUB75nanoMods 🤖
+# HUB75nanoMods
 
 ## Purpose
 
@@ -176,6 +176,16 @@ Observed results:
 The initial fixed-delay brightness experiments were reverted before implementing the configurable `setBrightness()` feature. The **current local library does contain** the runtime brightness modifications described in section 7; they are not yet part of the upstream library or tracked by the main project's Git repository.
 
 The verified results apply to this prototype only; full refresh-rate characterization, long-term stability and complete peripheral compatibility have not been established.
+
+## Prototype character-rendering provenance (October 19, 2026)
+
+During prototype development, the application-level `drawClippedChar()` and `drawClippedString()` functions were built by adapting the rendering approach of HUB75nano's `drawChar()` and `drawString()` routines (see `src/drawing/char.h` and `src/drawing/string.h` in the original repository). They use the library's `getFontLine()` function and font dimensions. These prototype routines should **not** be presented as wholly independent of HUB75nano.
+
+SolarClock's experimental routines add signed coordinates and display-boundary clipping so that scrolling text can move partly outside the 64×32 matrix. The prototype also substitutes locally designed row patterns for the digits `0` and `8` (`{14, 10, 10, 10, 14}` and `{14, 10, 14, 10, 14}`) without changing the library's font file.
+
+**Attribution:** The rendering approach originates from [HUB75nano](https://github.com/CamelCaseName/HUB75nano), distributed under GNU GPL v3.0. The library's `src/fonts/3x5font.h` also contains third-party copyright and license notices, which must be preserved where that material is redistributed. This documentation records the provenance of the **prototype** code accessible in the project's Git history; it does not replace any legally required notices or corresponding source code when distributing derivative code or compiled firmware.
+
+The clean `src/main.cpp` prepared for the v1.0 implementation does not contain these prototype rendering routines. If they are reintroduced, their provenance and applicable notices will be reviewed at that point.
 
 ## Version control and preservation
 
