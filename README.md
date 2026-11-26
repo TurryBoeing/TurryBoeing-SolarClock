@@ -96,9 +96,9 @@ Based on SSR above:
 
 ## License
 
-TurryBoeing-SolarClock is licensed under the GNU-GPL-3.0-or-later (GPL-3.0-or-later). 
+TurryBoeing-SolarClock is licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later). 
 
-Copyright (C) 2026 John
+Copyright (C) 2026 Ivan Turrado Vinhas
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
