@@ -6,4 +6,6 @@
 lib/HUB75nano
 include/SolarClockConfig.h
 src/main.cpp.prototype
+# Visual Studio Code local configuration
+.vscode/
 firmware_disasm*
