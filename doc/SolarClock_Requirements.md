@@ -1,7 +1,7 @@
 # TurryBoeing-SolarClock — Software Requirements Specification (SRS)
 
-**Document version:** 0.5 (review draft)  
-**Date:** 24 November 2026  
+**Document version:** 0.6 (review draft)  
+**Date:** 7 December 2026
 **Target release:** TurryBoeing-SolarClock 1.0  
 **Status:** Under review — architecture baseline updated; not a final implementation specification
 
@@ -62,6 +62,8 @@ The ticker shall support the following content categories. The civil–solar off
 | FR-006.5 | Time remaining until the next sunrise or sunset | Based on the configured location |
 | FR-006.6 | Place on Earth having the smallest difference between local civil and solar time | Definition, search domain and data sources remain open |
 
+**Ticker-caption handling (initial implementation policy).** The caption is separate from any signed time components displayed alongside it. Empty or absent captions shall not be presented as ephemerides: the ticker selection logic shall skip them and continue to the next eligible item, without becoming stuck if none qualify. The provisional maximum caption length is **64 characters**. Ephemeris-data generation should honor that limit; the display controller shall retain its own bounded copy and truncate overlength captions safely as a defensive fallback, without truncating the separately supplied time components. Encoding, byte capacity, visible truncation behavior and final limits shall be validated during implementation. **Status: behavior agreed; storage and validation details provisional.**
+
 **FR-007 — ISS pass filtering.** The v1.0 ticker shall support the next ISS pass satisfying configurable visibility thresholds. Initial default proposals, **approved for the v1.0 specification**, are predicted apparent magnitude **≤ −2.5** (brighter is more negative) and **maximum elevation ≥ 50°**. Observability shall account for relevant illumination conditions, not only orbital geometry. The chosen pass-data source and prediction reliability remain open.
 
 ### 2.3 Environmental data
@@ -88,7 +90,9 @@ The overnight schedule, color, minimum brightness, ambient-light smoothing, tran
 
 **FR-014 — No valid time at startup.** If no valid time reference has ever been acquired since startup, the main clock shall display `88:88:88` with **steady (non-blinking) colons**, rather than a fabricated time. Without a valid time reference, solar-scheduled night mode shall not be activated (FR-012). **Status: approved**.
 
-**FR-015 — Degraded offline operation.** Where a valid time reference exists, loss of Wi-Fi, Internet access or an external provider shall not disable functions that can still operate locally. The device shall retain its locally advancing UTC reference during temporary NTP loss (holdover). Last-known external information may be retained, but stale information shall not be presented as freshly updated. Data freshness is assessed separately for indoor and outdoor measurements and for ephemerides. **Status: approved in principle; freshness thresholds and data-validity policy open**.
+**FR-015 — Degraded offline operation.** Where a valid time reference exists, loss of Wi-Fi, Internet access or an external provider shall not disable functions that can still operate locally. The device shall retain its locally advancing UTC reference during temporary NTP loss (holdover). Last-known external information may be retained, but stale information shall not be presented as freshly updated. Data freshness is assessed separately for indoor and outdoor measurements and for ephemerides.
+
+**Environmental data presentation.** Indoor and outdoor measurements shall be evaluated independently. Valid, sufficiently recent measurements shall be displayed normally. When new measurements are unavailable, the last-known valid values may remain visible, provided that stale values are clearly distinguished from current measurements by a discreet visual marker (e.g., `*` or `·`). If no usable measurements are available, the corresponding display area shall show an unavailable-data indication rather than potentially misleading numerical values. Freshness thresholds, the maximum retention period, the final visual marker and the unavailable-data representation shall be determined and validated during implementation. **Status: approved in principle; detailed freshness thresholds and display conventions pending implementation validation.**
 
 **FR-016 — Diagnostic indicator.** A **single discreet multicolor dot** in a screen corner shall indicate the most important actionable issue. Multiple underlying errors may be tracked internally; shared root causes should not create redundant visual alarms. When healthy, the dot may remain off. **Status: approved in principle; colors, location and priority mapping open**.
 
@@ -219,7 +223,7 @@ The following checks are **candidates**, not yet a signed-off test plan:
 
 1. Network failure/timeout validation, recovery behavior, peak dynamic memory and acceptable maximum interruption duration (NFR-001 / ARCH-001 / ARCH-003).
 2. Finalize the limited civil-time rule catalogue, user configuration (`SolarClockConfig.h`), zone-rule maintenance and apparent-solar-time accuracy (DEC-014).
-3. Exact ticker contents and ordering, solar-midnight ephemeris renewal, unavailable-data behavior and priority-countdown edge cases (FR-018 / DEC-017); investigate the place with minimum civil–solar difference (FR-006.6).
+3. Exact ticker contents and ordering, solar-midnight ephemeris renewal, caption size/encoding and truncation tests, invalid-caption skipping, unavailable-data behavior and priority-countdown edge cases (FR-006 / FR-018 / DEC-017); investigate the place with minimum civil–solar difference (FR-006.6).
 4. Network service freshness thresholds and diagnostic severity/color mapping.
 5. Night-mode schedule, manual correction, smoothing, brightness calibration and sensor behavior (FR-011 / FR-012).
 6. Enclosure concept and eventual physical design.
