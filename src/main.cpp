@@ -17,9 +17,64 @@
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
+
+ /*
+  #######                            ######                                       #####                               #####                              
+    #    #    # #####  #####  #   # #     #  ####  ###### # #    #  ####        #     #  ####  #        ##   #####  #     # #       ####   ####  #    # 
+    #    #    # #    # #    #  # #  #     # #    # #      # ##   # #    #       #       #    # #       #  #  #    # #       #      #    # #    # #   #  
+    #    #    # #    # #    #   #   ######  #    # #####  # # #  # #      #####  #####  #    # #      #    # #    # #       #      #    # #      ####   
+    #    #    # #####  #####    #   #     # #    # #      # #  # # #  ###             # #    # #      ###### #####  #       #      #    # #      #  #   
+    #    #    # #   #  #   #    #   #     # #    # #      # #   ## #    #       #     # #    # #      #    # #   #  #     # #      #    # #    # #   #  
+    #     ####  #    # #    #   #   ######   ####  ###### # #    #  ####         #####   ####  ###### #    # #    #  #####  ######  ####   ####  #    # 
+                                                                                                                                                        
+ */
+
 #include <Arduino.h>
+#include "Controller/BrightnessController.h"
+#include "Controller/EphemerideController.h"
+#include "Controller/MatrixController.h"
+#include "Controller/NetworkController.h"
+#include "Controller/TickerController.h"
+#include "Controller/TimeController.h"
+#include "Controller/WeatherController.h"
+
+//Core objects
+//Network Controller: WiFi connectivity and capability to obtain NTP time
+NetworkController networkController;
+//Time Controller: Time reference and time display capabilities
+TimeController timeController;
+//Brightness Controller: Capability to control LED matrix brightness; Light sensor
+BrightnessController brightController;
+//Weather Controller: Inside and outside weather information; Inside weather sensor
+WeatherController weatherController;
+//Ephemeride Controller: Capabilities for ephemerides displayed on the LED matrix
+EphemerideController ephemController;
+//Ticker Controller: Ticker control and display capabilities
+TickerController tickerController;
+//Matrix Controller: LED matrix drawing controller
+MatrixController matrixController;
 
 void setup() {
+    //Stablishes network connection
+    networkController.begin();
+    //TODO: Mark status if no network connectivity. Local functions must remain working: FR-014 to FR-016
+    //Obtain and store NTP time
+    timeController.begin();
+    //Brightness sensor and internal weather sensing initialization
+    brightController.begin();
+    //Outside weather initialization
+    weatherController.begin();
+    //Obtain initial ephemeride list and prepare ticker for display
+    ephemController.begin();
+    tickerController.begin();
+    //LED matrix initialization: Test patterns, draw clock frame and initially draw clock and weather areas
+    //TODO: And note: Some of these methods do not exist yet
+    /*
+    while(!matrixController.isTestPatternComplete()){
+        matrixController.drawTestPattern();
+    }
+    matrixController.drawClockFrame();
+    */
 }
 
 void loop() {

@@ -1,0 +1,105 @@
+--December 14th 2026 15:40 CET
+
+Processing uno_r4_wifi (platform: renesas-ra; board: uno_r4_wifi; framework: arduino)
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/renesas-ra/uno_r4_wifi.html
+PLATFORM: Renesas RA (1.9.0) > Arduino Uno R4 WiFi
+HARDWARE: RA4M1 48MHz, 32KB RAM, 256KB Flash
+DEBUG: Current (cmsis-dap) On-board (cmsis-dap) External (jlink)
+PACKAGES: 
+ - framework-arduinorenesas-uno @ 1.6.0 
+ - tool-bossac @ 1.10901.0 (1.9.1) 
+ - toolchain-gccarmnoneeabi @ 1.70201.0 (7.2.1)
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 23 compatible libraries
+Scanning dependencies...
+No dependencies
+Building in release mode
+Compiling .pio\build\uno_r4_wifi\src\Controller\BrightnessController.cpp.o
+Compiling .pio\build\uno_r4_wifi\src\Controller\EphemerideController.cpp.o
+Compiling .pio\build\uno_r4_wifi\src\Controller\MatrixController.cpp.o
+Compiling .pio\build\uno_r4_wifi\src\Controller\NetworkController.cpp.o
+Compiling .pio\build\uno_r4_wifi\src\Controller\TickerController.cpp.o
+Compiling .pio\build\uno_r4_wifi\src\Controller\TimeController.cpp.o
+Compiling .pio\build\uno_r4_wifi\src\Controller\WeatherController.cpp.o
+Compiling .pio\build\uno_r4_wifi\src\Hardware\EnvironmentSensor.cpp.o
+Compiling .pio\build\uno_r4_wifi\src\Hardware\LightSensor.cpp.o
+Compiling .pio\build\uno_r4_wifi\src\Hardware\PushButton.cpp.o
+Compiling .pio\build\uno_r4_wifi\src\main.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduinoVariant\tmp_gen_c_files\common_data.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduinoVariant\tmp_gen_c_files\main.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduinoVariant\tmp_gen_c_files\pin_data.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduinoVariant\variant.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\FspTimer.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\IRQManager.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\Interrupts.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\Serial.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\SerialObj1.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\SerialObj2.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\SerialObj3.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\Tone.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\WMath.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\analog.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\api\CanMsg.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\api\CanMsgRingbuffer.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\api\Common.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\api\IPAddress.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\api\PluggableUSB.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\api\Print.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\api\Stream.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\api\String.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\boot.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\cm_backtrace\cm_backtrace.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\cm_backtrace\fault_handler\gcc\cmb_fault.S.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\cortex_handlers.c.o
+Archiving .pio\build\uno_r4_wifi\libFrameworkArduinoVariant.a
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\dac.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\digital.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\itoa.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\main.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\pinDefinitions.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\pulse.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\pwm.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\shift.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\time.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\audio\audio_device.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\bth\bth_device.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\cdc\cdc_device.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\cdc\cdc_host.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\cdc\cdc_rndis_host.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\dfu\dfu_device.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\dfu\dfu_rt_device.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\hid\hid_device.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\hid\hid_host.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\midi\midi_device.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\msc\msc_device.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\msc\msc_host.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\net\ecm_rndis_device.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\net\ncm_device.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\usbtmc\usbtmc_device.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\vendor\vendor_device.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\vendor\vendor_host.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\class\video\video_device.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\common\tusb_fifo.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\device\usbd.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\device\usbd_control.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\host\hub.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\host\usbh.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\rusb2\dcd_rusb2.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\rusb2\hcd_rusb2.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\rusb2\rusb2_common.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\tinyusb\tusb.c.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\usb\SerialUSB.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\usb\USB.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\variant_helper.cpp.o
+Compiling .pio\build\uno_r4_wifi\FrameworkArduino\vector_table.c.o
+Archiving .pio\build\uno_r4_wifi\libFrameworkArduino.a
+Linking .pio\build\uno_r4_wifi\firmware.elf
+Checking size .pio\build\uno_r4_wifi\firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]   8.0% (used 2624 bytes from 32768 bytes)
+Flash: [=         ]  13.2% (used 34724 bytes from 262144 bytes)
+Building .pio\build\uno_r4_wifi\firmware.bin
+================================================================================= [SUCCESS] Took 4.14 seconds =================================================================================
+ *  Terminal will be reused by tasks, press any key to close it.
