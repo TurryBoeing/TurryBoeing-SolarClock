@@ -25,15 +25,24 @@
 #include "../DataModel/BrightnessMode.h"
 #include "../DataModel/DiagnosticStatus.h"
 
+//HUB75nano Panel class
+class Panel;
+
 class MatrixController {
 public:
+    void begin();
     void drawTicker(TickerMode pMode, const char* pCaption, uint32_t pHour = 0, uint8_t pMinute = 0, uint8_t pSecond = 0, char pSign = '\0');
     void drawSolarTime(const SolarTime& pSolarTime);
     void drawWeather(const Weather& pWeather);
     bool isScrollComplete();
     void setBrightnessMode(BrightnessMode pBrightnessMode);
     void setDiagnosticStatus(DiagnosticStatus pDiagnosticStatus);
+    void drawClockFrame();
+    void applyBrightness(uint8_t pBrightness);
+    void displayContents();
 private:
+    //HUB75nano LED matrix object pointer
+    Panel* matrix = nullptr;
     uint8_t drawTickerEphemerideCaption();
     void drawTickerEphemerideCount();
 };

@@ -68,14 +68,17 @@ void setup() {
     ephemController.begin();
     tickerController.begin();
     //LED matrix initialization: Test patterns, draw clock frame and initially draw clock and weather areas
+    matrixController.begin();
+    matrixController.applyBrightness(brightController.getBrightness());
     //TODO: And note: Some of these methods do not exist yet
     /*
     while(!matrixController.isTestPatternComplete()){
         matrixController.drawTestPattern();
     }
-    matrixController.drawClockFrame();
     */
+    matrixController.drawClockFrame();
 }
 
 void loop() {
+    matrixController.displayContents();
 }

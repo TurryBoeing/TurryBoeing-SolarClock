@@ -25,6 +25,7 @@ class BrightnessController{
 public:
     void begin();
     void update();
+    uint8_t getBrightness();
 private:
     uint8_t brightness = 0;
     uint8_t brightnessCorrection = 0;

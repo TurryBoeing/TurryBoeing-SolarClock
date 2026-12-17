@@ -22,8 +22,12 @@
 //Public methods
 void BrightnessController::begin(){
     //TODO
+    brightness = 50;
 }
 
 void BrightnessController::update(){
     //TODO
+}
+uint8_t BrightnessController::getBrightness(){
+    return brightness;
 }
