@@ -1,0 +1,228 @@
+{
+    "schemaVersion": 1,
+    "period": "2027-01",
+    "events": [
+        {
+            "type": "EVENT",
+            "caption": "Welcome to 2027",
+            "dateTime": "2027-01-01T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "Public Domain Day",
+            "dateTime": "2027-01-01T00:00:00Z",
+            "displayOrder": 2
+        },
+        {
+            "type": "EVENT",
+            "caption": "World Introvert Day",
+            "dateTime": "2027-01-02T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "World Braille Day",
+            "dateTime": "2027-01-04T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "Spirit lands on Mars (2004)",
+            "dateTime": "2027-01-04T00:00:00Z",
+            "displayOrder": 2
+        },
+        {
+            "type": "EVENT",
+            "caption": "Epiphany - Three Kings Day",
+            "dateTime": "2027-01-06T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "World Day of War Orphans",
+            "dateTime": "2027-01-06T00:00:00Z",
+            "displayOrder": 2
+        },
+        {
+            "type": "EVENT",
+            "caption": "Peculiar People Day",
+            "dateTime": "2027-01-10T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "Depression Awareness Day",
+            "dateTime": "2027-01-13T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "International Kite Day",
+            "dateTime": "2027-01-14T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "Huygens lands on Titan (2005)",
+            "dateTime": "2027-01-14T00:00:00Z",
+            "displayOrder": 2
+        },
+        {
+            "type": "EVENT",
+            "caption": "Alternating Hemiplegia Awareness Day",
+            "dateTime": "2027-01-18T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "Blue Monday (popular observance)",
+            "dateTime": "2027-01-18T00:00:00Z",
+            "displayOrder": 2
+        },
+        {
+            "type": "EVENT",
+            "caption": "New Horizons launches (2006)",
+            "dateTime": "2027-01-19T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "Penguin Awareness Day",
+            "dateTime": "2027-01-20T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "National Hugging Day (US)",
+            "dateTime": "2027-01-21T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "World Freedom Day",
+            "dateTime": "2027-01-23T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "International Day of Education",
+            "dateTime": "2027-01-24T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "World Day for African and Afrodescendant Culture",
+            "dateTime": "2027-01-24T00:00:00Z",
+            "displayOrder": 2
+        },
+        {
+            "type": "EVENT",
+            "caption": "Moebius Syndrome Awareness Day",
+            "dateTime": "2027-01-24T00:00:00Z",
+            "displayOrder": 3
+        },
+        {
+            "type": "EVENT",
+            "caption": "Opportunity lands on Mars (2004)",
+            "dateTime": "2027-01-25T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "International Day of Clean Energy",
+            "dateTime": "2027-01-26T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "Kawasaki Disease Awareness Day",
+            "dateTime": "2027-01-26T00:00:00Z",
+            "displayOrder": 2
+        },
+        {
+            "type": "EVENT",
+            "caption": "Apollo 1: Grissom, White and Chaffee (1967)",
+            "dateTime": "2027-01-27T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "Holocaust Remembrance Day",
+            "dateTime": "2027-01-27T00:00:00Z",
+            "displayOrder": 2
+        },
+        {
+            "type": "EVENT",
+            "caption": "International LEGO Day",
+            "dateTime": "2027-01-28T00:00:00Z",
+            "displayOrder": 4
+        },
+        {
+            "type": "EVENT",
+            "caption": "International Day of Peaceful Coexistence",
+            "dateTime": "2027-01-28T00:00:00Z",
+            "displayOrder": 2
+        },
+        {
+            "type": "EVENT",
+            "caption": "Climate Change Action Day",
+            "dateTime": "2027-01-28T00:00:00Z",
+            "displayOrder": 3
+        },
+        {
+            "type": "EVENT",
+            "caption": "Challenger STS-51L disaster (1986)",
+            "dateTime": "2027-01-28T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "International Puzzle Day",
+            "dateTime": "2027-01-29T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "School Day of Non-violence and Peace",
+            "dateTime": "2027-01-30T00:00:00Z",
+            "displayOrder": 1
+        },
+        {
+            "type": "EVENT",
+            "caption": "Electronics Technician Day",
+            "dateTime": "2027-01-30T00:00:00Z",
+            "displayOrder": 2
+        },
+        {
+            "type": "EVENT",
+            "caption": "National Croissant Day",
+            "dateTime": "2027-01-30T00:00:00Z",
+            "displayOrder": 3
+        },
+        {
+            "type": "EVENT",
+            "caption": "Magicians Day",
+            "dateTime": "2027-01-31T00:00:00Z",
+            "displayOrder": 4
+        },
+        {
+            "type": "EVENT",
+            "caption": "International Zebra Day",
+            "dateTime": "2027-01-31T00:00:00Z",
+            "displayOrder": 3
+        },
+        {
+            "type": "EVENT",
+            "caption": "World Leprosy Day",
+            "dateTime": "2027-01-31T00:00:00Z",
+            "displayOrder": 2
+        },
+        {
+            "type": "EVENT",
+            "caption": "Explorer 1: first US satellite (1958)",
+            "dateTime": "2027-01-31T00:00:00Z",
+            "displayOrder": 1
+        }
+    ]
+}

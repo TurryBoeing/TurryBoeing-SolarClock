@@ -115,6 +115,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 See the LICENSE file for the complete license text.
 
+All the files under doc/ are also subject to this license.
+
 ## AI Usage
 
 AI tools have been used as assistance during the development of this project.
