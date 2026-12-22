@@ -76,6 +76,7 @@ void setup() {
         matrixController.drawTestPattern();
     }
     */
+    matrixController.drawTestPattern();
     matrixController.drawClockFrame();
 }
 

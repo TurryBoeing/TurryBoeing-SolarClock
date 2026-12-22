@@ -38,6 +38,7 @@ public:
     void setBrightnessMode(BrightnessMode pBrightnessMode);
     void setDiagnosticStatus(DiagnosticStatus pDiagnosticStatus);
     void drawClockFrame();
+    void drawTestPattern();
     void applyBrightness(uint8_t pBrightness);
     void displayContents();
 private:

@@ -34,6 +34,49 @@
 const uint8_t zeroCustomShapePattern[] = {14, 10, 10, 10, 14};
 const uint8_t eightCustomShapePattern[] = {14, 10, 14, 10, 14};
 
+//INTERNAL
+static void drawClippedChar(Panel* pMatrix, int16_t pPosX, int16_t pPosY, char pCharacter, Color pColor)
+{
+    for (uint8_t row = 0; row < PANEL_FONT_Y; row++) {
+
+        uint8_t current_line = getFontLine(pCharacter, row);
+
+        //Modify shape of numbers
+        //Number 0
+        if(pCharacter == '0')
+            current_line = zeroCustomShapePattern[row];
+
+        //Number 8
+        if(pCharacter == '8')
+            current_line = eightCustomShapePattern[row];
+
+        for (uint8_t col = 0; col < PANEL_FONT_X; col++) {
+
+            int16_t pixelX = pPosX + col;
+            int16_t pixelY = pPosY + row;
+
+            if ((pixelX >= 0 && pixelX < PANEL_X) &&
+                (pixelY >= 0 && pixelY < PANEL_Y)) {
+
+                if (current_line &
+                    (1 << (PANEL_FONT_X - col))) {
+
+                    pMatrix->setBuffer(
+                        pixelX, pixelY, pColor
+                    );
+                }
+            }
+        }
+    }
+}
+
+static void drawClippedString(Panel* pMatrix, int16_t pPosX,int16_t pPosY, const char *pString, Color pColor){
+    for(size_t i = 0; i < strlen(pString); i++){
+        int16_t xOffset = pPosX + PANEL_FONT_X * i;
+        drawClippedChar(pMatrix, xOffset,pPosY,pString[i],pColor);
+    }
+}
+
 //Private or internal methods
 uint8_t MatrixController::drawTickerEphemerideCaption(){
     return 0;
@@ -73,8 +116,18 @@ void MatrixController::setDiagnosticStatus(DiagnosticStatus pDiagnosticStatus){
 }
 
 void MatrixController::drawClockFrame(){
-    matrix->drawLine(0,16,40,16,Colors::WHITE);
-    matrix->drawLine(40,0,40,31,Colors::WHITE);
+    matrix->drawLine(0,16,41,16,Colors::WHITE);
+    matrix->drawLine(41,0,41,31,Colors::WHITE);
+}
+
+void MatrixController::drawTestPattern(){
+    //TODO actual test pattern
+    drawClippedString(matrix,4,5,"88:88:88",Colors::CYAN);
+    drawClippedString(matrix,0,21,"TICKER TES",Colors::CYAN);
+    drawClippedString(matrix,42,1,"20.0C",Colors::CYAN);
+    drawClippedString(matrix,42,7,"80.0%",Colors::CYAN);
+    drawClippedString(matrix,42,20,"21.0C",Colors::CYAN);
+    drawClippedString(matrix,42,26,"60.0%",Colors::CYAN);
 }
 
 bool MatrixController::isScrollComplete(){
