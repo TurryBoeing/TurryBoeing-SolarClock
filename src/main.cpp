@@ -38,6 +38,8 @@
 #include "Controller/TimeController.h"
 #include "Controller/WeatherController.h"
 
+#include "SolarClockConfig.h"
+
 //Core objects
 //Network Controller: WiFi connectivity and capability to obtain NTP time
 NetworkController networkController;
@@ -55,8 +57,10 @@ TickerController tickerController;
 MatrixController matrixController;
 
 void setup() {
+    //Initialize a serial monitor for diagnostics
+    Serial.begin(115200);
     //Stablishes network connection
-    networkController.begin();
+    networkController.begin(SSID_NAME,SSID_PASSWORD);
     //TODO: Mark status if no network connectivity. Local functions must remain working: FR-014 to FR-016
     //Obtain and store NTP time
     timeController.begin();

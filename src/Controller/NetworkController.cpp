@@ -18,6 +18,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 #include "NetworkController.h"
+#include <WiFiS3.h>
 
 //Public methods
 int64_t NetworkController::getNTPTime(){
@@ -26,19 +27,68 @@ int64_t NetworkController::getNTPTime(){
 }
 
 bool NetworkController::isConnected(){
-    //TODO
-    return false;
+    //TODO maybe check internet connection too
+    return WiFi.status() == WL_CONNECTED && WiFi.localIP() != IPAddress(0, 0, 0, 0);
 }
 
-void NetworkController::begin(){
-    //TODO
+NetworkStatus NetworkController::getNetworkStatus(){
+    return status;
 }
 
-void NetworkController::update(){
+void NetworkController::begin(const char* pSSID_Name, const char* pSSID_Password){
+    //TODO
+    Serial.println("[SolarClock]NetworkController.begin() --- STARTED ---");
+    
+    //Verify we have a WiFi Module
+    if(WiFi.status() != WL_NO_MODULE){
+        //Mark last connection attempt time
+        lastConnectionAttempt = millis();
+        //Initialize connection
+        WiFi.begin(pSSID_Name,pSSID_Password);
+        if(WiFi.status() == WL_CONNECTED){
+            Serial.println("[SolarClock]NetworkController.begin() --- WiFi module available ---");
+            bool noIP = false;
+            //Wait 30 seconds for IP Address
+            unsigned long ipCheckStartTime = millis();
+            while(WiFi.localIP() == IPAddress(0,0,0,0)){
+                delay(100);
+                if(millis() - ipCheckStartTime >= 30000){
+                    noIP = true;
+                    Serial.println("[WiFi] No IP address");
+                    break;
+                }
+            }
+            if(!noIP){
+                //Connected
+                Serial.print("[SolarClock]NetworkController.begin() WiFi IP Address: ");
+                Serial.println(WiFi.localIP());
+
+                Serial.print("[SolarClock]NetworkController.begin() WiFi Gateway Address: ");
+                Serial.println(WiFi.gatewayIP());
+
+                Serial.print("[SolarClock]NetworkController.begin() WiFi Subnet: ");
+                Serial.println(WiFi.subnetMask());
+
+                Serial.print("[SolarClock]NetworkController.begin() DNS: ");
+                Serial.println(WiFi.dnsIP());
+                //Set NetworkStatus
+                status = NetworkStatus::CONNECTED;
+            }else{
+                status = NetworkStatus::NO_IP;
+            }
+        }else{
+            status = NetworkStatus::CONNECTION_FAILED;
+        }
+    }else{
+        status = NetworkStatus::NO_MODULE;
+    }
+}
+
+void NetworkController::update(const char* pSSID_Name, const char* pSSID_Password){
     //TODO
 }
 
 //Private methods
-void NetworkController::reconnect(){
+void NetworkController::reconnect(const char* pSSID_Name, const char* pSSID_Password){
     //TODO
 }

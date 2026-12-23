@@ -19,6 +19,7 @@
  */
 #pragma once
 #include <stdint.h>
+#include "DataModel/NetworkStatus.h"
 
 class NetworkController{
 public:
@@ -45,9 +46,11 @@ public:
     // Keep the UML unchanged until these decisions are resolved.
     // get(); - Signature pending.
     bool isConnected();
-    void begin();
-    void update();
+    NetworkStatus getNetworkStatus();
+    void begin(const char* pSSID_Name, const char* pSSID_Password);
+    void update(const char* pSSID_Name, const char* pSSID_Password);
 private:
     uint32_t lastConnectionAttempt = 0;
-    void reconnect();
+    NetworkStatus status = NetworkStatus::UNINITIALIZED;
+    void reconnect(const char* pSSID_Name, const char* pSSID_Password);
 };
