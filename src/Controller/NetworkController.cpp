@@ -23,7 +23,7 @@
 //Public methods
 int64_t NetworkController::getNTPTime(){
     //TODO
-    return 0;
+    return WiFi.getTime();
 }
 
 bool NetworkController::isConnected(){

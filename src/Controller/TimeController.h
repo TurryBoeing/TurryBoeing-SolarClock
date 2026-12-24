@@ -31,7 +31,7 @@ public:
     int64_t getSunset();
     int64_t getUTC();
     TimeSyncStatus getTimeSyncStatus();
-    void begin();
+    void begin(int64_t pNTPUnixTimestamp);
     void update();
 private:
     SolarTime solarTime = {0, 0, 0};

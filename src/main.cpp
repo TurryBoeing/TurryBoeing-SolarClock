@@ -37,6 +37,7 @@
 #include "Controller/TickerController.h"
 #include "Controller/TimeController.h"
 #include "Controller/WeatherController.h"
+#include "DataModel/NetworkStatus.h"
 
 #include "SolarClockConfig.h"
 
@@ -56,14 +57,27 @@ TickerController tickerController;
 //Matrix Controller: LED matrix drawing controller
 MatrixController matrixController;
 
+//Debug variables
+unsigned long lastTimeTimeTold = 0;
+
 void setup() {
     //Initialize a serial monitor for diagnostics
     Serial.begin(115200);
     //Stablishes network connection
     networkController.begin(SSID_NAME,SSID_PASSWORD);
     //TODO: Mark status if no network connectivity. Local functions must remain working: FR-014 to FR-016
-    //Obtain and store NTP time
-    timeController.begin();
+    //Store NTP time mark
+    int64_t ntpUnixTimeStampObtained = 0;
+    if(networkController.getNetworkStatus() == NetworkStatus::CONNECTED){
+        //Obtain NTP time
+        ntpUnixTimeStampObtained = networkController.getNTPTime();
+    }
+    //Start TimeController
+    timeController.begin(ntpUnixTimeStampObtained);
+    Serial.print("[SolarClock][TimeController]Main.setup() Time sync status: ");
+    Serial.println(static_cast<int>(timeController.getTimeSyncStatus()));
+    Serial.print("[SolarClock][TimeController]Main.setup() UTC Unix timestamp: ");
+    Serial.println(static_cast<long>(timeController.getUTC()));
     //Brightness sensor and internal weather sensing initialization
     brightController.begin();
     //Outside weather initialization
@@ -85,5 +99,16 @@ void setup() {
 }
 
 void loop() {
+    //Debug UTC timestamp
+    if(millis() - lastTimeTimeTold > 1000){
+        lastTimeTimeTold = millis();
+        if(timeController.getTimeSyncStatus() == TimeSyncStatus::HOLDOVER || timeController.getTimeSyncStatus() == TimeSyncStatus::SYNCHRONIZED){
+            Serial.print("[SolarClock][TimeController]Main.loop() UTC Unix timestamp: ");
+            Serial.println(static_cast<long>(timeController.getUTC()));
+        }else{
+            Serial.print("[SolarClock][TimeController]Main.loop() UTC Unix timestamp not asvailable. TimeSyncStatus: ");
+            Serial.println(static_cast<int>(timeController.getTimeSyncStatus()));
+        }
+    }
     matrixController.displayContents();
 }

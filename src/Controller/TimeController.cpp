@@ -18,6 +18,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 #include "TimeController.h"
+#include <Arduino.h>
 
 //Public methods
 bool TimeController::isSyncWarningActive(){
@@ -51,17 +52,26 @@ int64_t TimeController::getSunset(){
 }
 
 int64_t TimeController::getUTC(){
-    //TODO
-    return 0;    
+    if(syncStatus == TimeSyncStatus::UNAVAILABLE){
+        return 0;
+    }
+    return utcReference + (millis() - millisAtUTCSync) / 1000;
 }
 
 TimeSyncStatus TimeController::getTimeSyncStatus(){
     //TODO
-    return TimeSyncStatus::UNAVAILABLE;
+    return TimeController::syncStatus;
 }
 
-void TimeController::begin(){
-    //TODO
+void TimeController::begin(int64_t pNTPUnixTimestamp){
+    if(pNTPUnixTimestamp > 0){
+        utcReference = pNTPUnixTimestamp;
+        millisAtUTCSync = millis();
+        TimeController::syncStatus = TimeSyncStatus::SYNCHRONIZED;
+    }else{
+        TimeController::syncStatus = TimeSyncStatus::UNAVAILABLE;
+    }
+    lastNTPAttempt = millis();
 }
 
 void TimeController::update(){
